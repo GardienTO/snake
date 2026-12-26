@@ -1,0 +1,55 @@
+# Développement local : docker compose up --build, puis http://localhost:8080
+#   site : serveur Node
+#   base : PostgreSQL
+#   eternaltwin : Eternaltwin de test, http://localhost:50320 (joueuse : alice, mot de passe : aaaaaaaaaa)
+name: snake-eternaltwin
+
+services:
+  site:
+    build: .
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8080"
+      SELF_URL: http://localhost:${SITE_PORT:-8080}
+      DATABASE_URL: postgres://snake:snake@base:5432/snake
+      ETERNALTWIN_URL: http://localhost:${ETERNALTWIN_PORT:-50320}
+      ETERNALTWIN_CLIENT_ID: snake@clients
+      ETERNALTWIN_CLIENT_SECRET: dev_secret
+      SNAKE_ETWIN_API: http://eternaltwin:50320
+      SNAKE_ETWIN_FORUM: ${SNAKE_ETWIN_FORUM:-}
+      # Avec l'Eternaltwin de test, un nom suffit.
+      SNAKE_ADMINS: ${SNAKE_ADMINS:-Alice}
+    ports:
+      - "127.0.0.1:${SITE_PORT:-8080}:8080"
+      - "[::1]:${SITE_PORT:-8080}:8080"
+    depends_on:
+      base:
+        condition: service_healthy
+      eternaltwin:
+        condition: service_started
+
+  base:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: snake
+      POSTGRES_USER: snake
+      POSTGRES_PASSWORD: snake
+    volumes:
+      - base:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U snake"]
+      start_interval: 1s
+      start_period: 1m
+
+  eternaltwin:
+    build:
+      context: .
+      dockerfile: docker/eternaltwin.Dockerfile
+    environment:
+      SITE_URL: http://localhost:${SITE_PORT:-8080}
+    ports:
+      - "127.0.0.1:${ETERNALTWIN_PORT:-50320}:50320"
+      - "[::1]:${ETERNALTWIN_PORT:-50320}:50320"
+
+volumes:
+  base:

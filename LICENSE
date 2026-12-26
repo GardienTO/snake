@@ -1,0 +1,16 @@
+Snake — portage HTML5
+
+Snake © Motion Twin. Le portage dérive du code source et des graphismes d'origine du jeu, publiés par Motion Twin
+(https://github.com/motion-twin/WebGamesArchives) sous licence Creative Commons
+Attribution - Pas d'Utilisation Commerciale - Partage dans les Mêmes Conditions 4.0 International (CC BY-NC-SA 4.0).
+
+Ce portage est distribué sous la même licence :
+https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.fr
+
+Vous pouvez le copier, le modifier et le redistribuer, à condition :
+- de créditer Motion Twin (jeu d'origine) et ce portage ;
+- de ne pas en faire un usage commercial ;
+- de distribuer vos modifications sous la même licence.
+
+Les images de la barre Muxxu et du forum (src/public/img/muxxu/) et les smileys (src/public/img/smile/) viennent du site
+d'origine et restent la propriété de Motion Twin.

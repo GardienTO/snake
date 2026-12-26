@@ -1,0 +1,81 @@
+<!-- Snake - Guide du jeu -->
+<div class="guide">
+<h1>Aide</h1>
+<img src="img/aide/arene.png" class="arena" alt="Une partie de Snake : le serpent, des fruits, des bonus et six cartes" width="400" height="210">
+<p>Bienvenue dans <b>Snake</b> !</p>
+<p>Vous dirigez un serpent très gourmand. Croquez les fruits qui tombent dans l'arène pour marquer des points, mais attention : plus il mange, plus il s'allonge. S'il touche le bord de l'arène ou sa propre queue, la partie est finie !</p>
+<p>Avant chaque partie, vous choisissez une main de <b>cartes</b> qui changent les règles à votre avantage. À vous de trouver la bonne combinaison pour monter dans le <a href="classement">classement</a>.</p>
+
+<h2>1. Contrôles</h2>
+<p>Il existe trois façons de diriger le serpent. Vous pouvez en changer à tout moment dans le menu de pause, ou dans vos <a href="reglages">réglages</a>.</p>
+<ul>
+<li><img src="img/aide/k_press.gif" alt="" width="35" height="28"> <div><em>Souris</em> : le serpent suit le pointeur de la souris. Utilisez le <b>clic gauche</b> pour accélérer.</div></li>
+<li><img src="img/aide/k_arrows.gif" alt="" width="64" height="40"> <img src="img/aide/k_space.gif" alt="" width="73" height="22"> <div><em>Clavier A</em> : les flèches <b>haut, bas, gauche</b> et <b>droite</b> choisissent l'orientation du serpent. <b>Barre espace</b> pour accélérer.</div></li>
+<li><img src="img/aide/k_arrows.gif" alt="" width="64" height="40"> <div><em>Clavier B</em> : les flèches <b>gauche</b> et <b>droite</b> font pivoter le serpent. Flèche <b>haut</b> pour accélérer.</div></li>
+<li><img src="img/aide/k_p.gif" alt="" width="22" height="22"> <img src="img/aide/k_esc.gif" alt="" width="22" height="22"> <div><em>Pause</em> : la touche <b>P</b>, <b>Échap</b> ou <b>Entrée</b> met le jeu en pause.</div></li>
+<li><span class="keys"><kbd>A</kbd><kbd>Z</kbd><kbd>E</kbd><kbd>R</kbd><kbd>T</kbd><kbd>Y</kbd></span> <div><em>Cartes</em> : certaines cartes se déclenchent quand vous le voulez. Leur touche est affichée dessus pendant la partie, et se change dans les <a href="reglages">réglages</a>.</div></li>
+</ul>
+
+<h2>2. Les fruits</h2>
+<p>Il existe <b>301 fruits</b>, du plus banal au plus rare. Chacun ne reste qu'un temps limité dans l'arène : il clignote, puis disparaît.</p>
+<div class="stall" id="stall"></div>
+<h3>La frutibarre</h3>
+<p><img src="img/aide/frutibarre.png" class="wide" alt="La frutibarre" width="382" height="20"></p>
+<p>Les <b>vitamines</b> des fruits remplissent la frutibarre, en haut de l'arène. Plus elle est pleine, plus les fruits qui apparaissent sont rares et rapportent de points.</p>
+<h3>L'encyclopéfruit</h3>
+<p>Chaque fruit mangé fait avancer votre <a href="fruits">encyclopéfruit</a>, d'une partie à l'autre :</p>
+<table class="list steps"><tr><th>Mangé</th><th>Vous découvrez</th></tr>
+<tr><td>3 fois</td><td>son image</td></tr>
+<tr><td>17 fois</td><td>son nom</td></tr>
+<tr><td>50 fois</td><td>son score, sa vitamine, sa nutrition et sa conservation</td></tr>
+<tr><td>100 fois</td><td>ses propriétés : sucre, rouge, agrume, baie…</td></tr>
+<tr><td>500 fois</td><td>le fruit est complet, et vous gagnez son image sur votre page</td></tr></table>
+
+<h2>3. Les bonus</h2>
+<p>Des objets apparaissent aussi dans l'arène. La plupart sont utiles, mais pas tous…</p>
+<ul class="bonus" id="bonus"></ul>
+
+<h2>4. Les cartes</h2>
+<div class="rewards" id="examples"></div>
+<p>Choisissez vos cartes pour un total de <b>6 points de mojo</b>. Le coût d'une carte est écrit en bas. Une carte chère n'est pas forcément meilleure : tout dépend de celles qui l'accompagnent. Les cartes au coût négatif vous compliquent la vie, mais vous laissent plus de mojo pour les autres.</p>
+<ul>
+<li><i class="freq rare"></i><i class="freq uncommon"></i><i class="freq common"></i> <div>La pastille indique la rareté : <b>rouge</b> pour les cartes rares, <b>verte</b> pour les normales et <b>grise</b> pour les communes.</div></li>
+<li><img src="img/aide/eclair.png" alt="" width="16" height="16"> <div>L'éclair signale une carte que vous pouvez jouer en <b>plusieurs exemplaires</b> dans la même main.</div></li>
+<li><span class="midnight">Minuit</span> <div>Une carte jouée redevient disponible <b>le lendemain</b>.</div></li>
+</ul>
+<p>La carte <b>Essai</b> est toujours disponible. Elle se joue seule et sert à s'entraîner : le score n'est pas gardé.</p>
+
+<h2>5. Où trouver des cartes ?</h2>
+<div class="shops">
+<section><div class="portrait"><img src="img/aide/serpentin.png" alt="Serpentin" width="104" height="125"></div><div>
+<h3>La boutique de Serpentin</h3>
+<p>Une carte au hasard pour <b data-price="card">50</b> <img src="img/muxxu/token.png" alt="jetons" width="17" height="17"> : commune <span data-price="common">60</span> %, normale <span data-price="uncommon">30</span> %, rare <span data-price="rare">10</span> %.</p>
+<p>Le lot de 10 cartes pour <b data-price="pack">460</b> <img src="img/muxxu/token.png" alt="jetons" width="17" height="17"> : 6 communes, 3 normales et 1 rare.</p></div></section>
+<section><div class="portrait"><img src="img/aide/loterine.png" alt="Loterine" width="108" height="125"></div><div>
+<h3>La tombola de Loterine</h3>
+<p>Tous les soirs à minuit, la <b>carte du jour</b> est tirée au sort entre tous les participants.</p>
+<p>Le ticket coûte <b data-price="ticket">10</b> <img src="img/muxxu/token.png" alt="jetons" width="17" height="17">. Plus vous en avez, plus vous avez de chances !</p></div></section>
+<section><div class="portrait"><img src="img/aide/mephistouf.png" alt="Mephistouf" width="99" height="125"></div><div>
+<h3>Le bazar de Mephistouf</h3>
+<p>Il rachète vos cartes, si vous en avez au moins <b>20</b>.</p>
+<p>Demandez plus cher, mais pas trop : s'il se vexe, il s'en va jusqu'au lendemain.</p></div></section>
+</div>
+<p>Il vous manque des jetons ? Un bonus de <b data-price="bonus">200</b> <img src="img/muxxu/token.png" alt="jetons" width="17" height="17"> vous attend chaque jour sur la page <a href="jetons">Mes jetons</a>.</p>
+
+<h2>6. Les quêtes</h2>
+<p>Chaque <a href="quetes">quête</a> réussie vous donne un titre et l'une de ces cartes, <b>gratuitement</b> :</p>
+<div class="rewards" id="quests"></div>
+
+<h2>7. Le tournoi</h2>
+<p>Tous les jours, des <a href="tournoi">tournois</a> de <b><span data-price="places">6</span> joueurs</b> sont lancés entre <b data-price="open">18</b> h et <b data-price="close">20</b> h. L'inscription coûte <b data-price="signup">500</b> <img src="img/muxxu/token.png" alt="jetons" width="17" height="17">.</p>
+<ol>
+<li>Chaque joueur reçoit <b>10 nouvelles cartes</b>, en choisit <b>une</b>, puis fait passer le paquet à son voisin.</li>
+<li>On répète l'opération jusqu'à épuisement des cartes.</li>
+<li>Chacun joue ensuite autant de parties qu'il le peut avec ses 10 cartes, avec une main de <b>1 à 6 points</b> de mojo.</li>
+<li>Le plus haut score emporte le tournoi !</li>
+</ol>
+<table class="list podium"><tr><th>1er</th><th>2ème</th><th>3ème</th></tr>
+<tr><td><span data-price="prize1">200</span> <img src="img/muxxu/token.png" alt="jetons" width="17" height="17"></td><td><span data-price="prize2">100</span> <img src="img/muxxu/token.png" alt="jetons" width="17" height="17"></td><td><span data-price="prize3">50</span> <img src="img/muxxu/token.png" alt="jetons" width="17" height="17"></td></tr></table>
+<p>Et tout le monde repart avec ses 10 cartes.</p>
+<p class="question">Une autre question ? Posez-la sur le <a href="forum">forum</a>.</p>
+</div>

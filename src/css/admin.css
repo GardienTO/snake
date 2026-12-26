@@ -1,0 +1,63 @@
+/* Administration, aux couleurs du site */
+#tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 14px; border-bottom: 3px solid #52b31e; }
+#tabs a { padding: 6px 12px; background: #eefadd; border-radius: 6px 6px 0 0; color: #174c0a; font-weight: bold; text-decoration: none; }
+#tabs a:hover { background: #d8f2b4; }
+#tabs a.current { background: #52b31e; color: #fff; }
+
+.block { background: #f7fdee; border: 1px solid #c9e8a0; border-radius: 8px; padding: 10px 14px 14px; margin-bottom: 12px; }
+.block h2, .panel h2 { font-size: 12pt; margin: 0 0 10px; }
+.block p { margin-bottom: 8px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.tile { display: flex; flex-direction: column; background: #eefadd; border-radius: 8px; padding: 8px 12px; }
+.tile strong { font-size: 18pt; line-height: 1.2; }
+.tile small { color: #4d6b41; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 12px; margin-bottom: 12px; }
+.charts .block { margin: 0; }
+.chart h2 { display: flex; justify-content: space-between; align-items: baseline; }
+.chart svg { display: block; width: 100%; }
+.chart text { font-size: 9px; fill: #4d6b41; }
+.chart .grid-y { stroke: #dcefc4; }
+.chart .zone { fill: transparent; }
+.chart path { fill: #349611; }
+.chart g:hover path { fill: #1f6b05; }
+.chart details { margin-top: 6px; font-size: 9pt; }
+
+#admin input, #admin select, .panel input, .panel select { font: 10pt 'Trebuchet MS', Arial, sans-serif; padding: 5px; background: #fff; border: 1px solid #92d930; border-radius: 4px; color: #174c0a; max-width: 100%; }
+#admin input[type=number], .panel input[type=number] { width: 90px; }
+#admin .wide { width: 100%; margin-bottom: 8px; }
+#admin button, .panel button { padding: 4px 11px; border-bottom-width: 2px; font-size: 9pt; }
+#admin button.light, .panel button.light, .segments button { background: #e2f4cb; border-color: #b9dd8d; color: #174c0a; }
+#admin button.danger, .panel button.danger { background: #c9382a; border-color: #942216; }
+#admin button:not(:disabled):hover, .panel button:not(:disabled):hover { background: #2f8a0e; border-color: #1f6b05; color: #fff; }
+#admin button.danger:not(:disabled):hover, .panel button.danger:not(:disabled):hover { background: #a52a1d; border-color: #6f170e; }
+#admin .segments button.current { background: #52b31e; border-color: #349611; color: #fff; }
+.tools, .segments, .actions, .line { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tools, .segments { margin-bottom: 10px; }
+.tools { justify-content: space-between; }
+.line { margin-bottom: 7px; }
+.line > span:first-child { width: 190px; }
+.status { color: #2b8a00; font-weight: bold; }
+.scroll { overflow-x: auto; }
+.scroll td { vertical-align: top; }
+.empty { color: #4d6b41; }
+.forumtext { max-width: 430px; overflow-wrap: anywhere; }
+.forumtext p { white-space: pre-wrap; margin: 2px 0 0; }
+.badge { display: inline-block; margin-left: 5px; padding: 0 6px; border-radius: 8px; font: bold 8pt 'Trebuchet MS', Arial, sans-serif; color: #fff; background: #349611; vertical-align: 1px; }
+.badge.red { background: #b62816; }
+.badge.gold { background: #ffbf1f; color: #5d2b00; }
+
+/* fiche d'un joueur */
+.backdrop { position: fixed; inset: 0; background: rgba(15, 45, 5, .5); z-index: 50; }
+.panel { position: absolute; top: 0; right: 0; bottom: 0; width: min(560px, 100%); overflow-y: auto; background: #fff; border-left: 5px solid #52b31e; padding: 16px 18px; }
+.panel h2 { margin-top: 18px; }
+.panel .line > span:first-child { width: 70px; }
+.panel select { width: 150px; }
+.panel .line input[type=number] { width: 75px; }
+.head { display: flex; gap: 12px; align-items: center; }
+.head div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.head img { border-radius: 6px; object-fit: cover; }
+.head h1 { margin: 0; font-variant: normal; }
+.panel dl { display: grid; grid-template-columns: 150px 1fr; gap: 3px 10px; margin: 12px 0 0; }
+.panel dt { color: #4d6b41; }
+.panel dd { margin: 0; }
+.list .note { display: block; color: #b62816; }

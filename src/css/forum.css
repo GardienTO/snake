@@ -1,0 +1,126 @@
+/* Forum commun des jeux Muxxu */
+table.nicetable { border-collapse: collapse; margin-bottom: 10px; width: auto; }
+table.nicetable th { color: #686868; font-size: 9pt; font-variant: small-caps; text-align: left; background-position: top left; background-repeat: no-repeat; padding-bottom: 2px; letter-spacing: 3px; height: 27px; padding-left: 7px; }
+table.nicetable tbody tr { background: transparent url(../public/img/muxxu/forumtrline.gif) repeat-x left bottom; cursor: pointer; }
+table.nicetable tbody tr:hover { background-color: #f2f5f8; }
+table.nicetable td { height: 30px; padding-left: 5px; }
+table.nicetable td.date, table.nicetable td.user { font-size: 8pt; }
+table.nicetable td.user img { vertical-align: -8%; }
+.buttongreen:hover { color: #4f5a00; background: transparent url(../public/img/muxxu/buttongreen_s_over.gif) no-repeat top left; }
+a.buttongreen, li.buttongreen, input.buttongreen { font-size: 8pt; background: transparent url(../public/img/muxxu/buttongreen_s.gif) no-repeat top left; color: #4f5a00; width: 84px; height: 28px; display: block; text-align: center; line-height: 21pt; font-size: 8pt; }
+a.buttongreen:hover, li.buttongreen:hover, input.buttongreen:hover { background: transparent url(../public/img/muxxu/buttongreen_s_over.gif) no-repeat top left; text-decoration: none; cursor: pointer; }
+.forum h1, .forum h2, .forum h3 { margin: 0; padding: 0; background-image: none; height: auto; }
+.forum ul.titlesforum { font-size: 10.5pt; font-weight: bold; position: absolute; margin-top: 30px; }
+.forum ul.titlesforum li { float: left; position: relative; margin-left: 8px; padding-right: 15px; padding-top: 5px; height: 25px; background: transparent url(../public/img/muxxu/forumseparator.gif) no-repeat top right; color: #2d89c5; }
+.forum ul.titlesforum li img { vertical-align: -10%; }
+.forum ul.titlesforum li.last { background-image: none; }
+.forum th { text-align: left; color: #686868; font-variant: small-caps; letter-spacing: 3px; font-size: 9pt; }
+.forum table.nicetable { width: 100%; }
+.forum table.nicetable td.date { width: 150px; }
+.forum table.nicetable td.title { padding-right: 10px; width: 458px; }
+.forum table.nicetable td.title img { vertical-align: -11%; }
+.forum table.nicetable tr.treaded_true, .forum table.nicetable tr.treaded_false { cursor: pointer; }
+.forum table.nicetable tr.sticky { background-image: url(../public/img/muxxu/forumtrlinered.gif); background-repeat: repeat-x; background-position: bottom left; }
+.forum table.nicetable tr.sticky td.title { width: 458px; font-variant: small-caps; }
+.forum table.nicetable tr.sticky td.title img { vertical-align: -7%; }
+.forum table.nicetable tr.treaded_true td { color: #8f8e8c; }
+.forum table.nicetable tr.treaded_true td a { color: #6ca6c9; }
+.forum table.nicetable tr.treaded_false td.title { font-weight: bold; }
+.forum table.nicetable tr:hover td.title a.title { text-decoration: underline; color: #2d89c5; }
+.forum th.forummainth, .forum th.forummesth, .forum th.forumauthorth, .forum th.forumdateth { height: 27px; background-repeat: no-repeat; background-position: 4px 0; padding-left: 10px; }
+.forum th.forummainth { background-image: url(../public/img/muxxu/th_k.png); padding-left: 40px; background-position: top left; width: 458px; }
+.forum th.forummesth { background-image: url(../public/img/muxxu/th_m.png); width: 49px; }
+.forum th.forumauthorth { background-image: url(../public/img/muxxu/th_l.png); width: 80px; }
+.forum th.forumdateth { background-image: url(../public/img/muxxu/th_e.gif); width: 191px; }
+.forum .menuforum { margin-top: 10px; margin-bottom: 50px; }
+.forum .menuforum li { float: left; position: relative; margin-right: 10px; }
+.forum .fpages { text-align: right; margin: 6px 2px 8px; font-size: 10pt; color: #424242; }
+.forum .fpages b { color: #000; }
+.forum .fpages a.fpg { color: #2d89c5; font-weight: bold; text-decoration: underline; }
+.forum .fpages a.fpg:hover { text-decoration: none; }
+.forum .fpages a.fpg.nav { font-weight: normal; }
+.forum .menuforum img { vertical-align: -9%; }
+.forum ul.msg li { background: transparent url(../public/img/muxxu/messhadow.gif) no-repeat bottom left; padding-bottom: 4px; margin-bottom: 10px; }
+.forum ul.msg .even .msgcont { background: #dfeaf2 url(../public/img/muxxu/messdark.gif) no-repeat 1px 1px; }
+.forum ul.msg .msgcont { background: #eff4f9 url(../public/img/muxxu/messclair.gif) no-repeat 1px 1px; padding-top: 3px; padding-bottom: 3px; border: 1px solid #91c1e4; border-radius: 5px; }
+/* un message, comme sur Kube : photo de 40 px, pseudo et points à côté, date et liens dessous, le texte à droite */
+.forum ul.msg .separator { background: url(../public/img/muxxu/profilseparator.gif) repeat-y 160px 0; }
+.forum ul.msg .header { position: relative; float: left; width: 160px; }
+.forum .avatar40 { position: absolute; left: 7px; top: 5px; width: 40px; height: 40px; }
+.forum .avatar40 img { display: block; width: 40px; height: 40px; object-fit: cover; }
+.forum .corneravatar40 { position: absolute; width: 40px; height: 40px; background: url(../public/img/muxxu/corneravatar40.png) no-repeat; }
+.forum ul.msg .even .corneravatar40 { background-image: url(../public/img/muxxu/corneravatar40b.png); }
+.forum .writername { min-height: 42px; margin-left: 52px; padding-top: 3px; }
+.forum .writername p { width: 104px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.forum .writername .name { height: 22px; }
+.forum .writername .second { padding-left: 2px; font-size: 8pt; }
+.forum ul.msg .header .date { margin: 5px 4px 5px 7px; font-size: 7pt; line-height: 1.5; }
+.forum ul.msg .header .date a { color: #6ca6c9; }
+.forum .postacts { white-space: nowrap; }
+.forum ul.msg .msgcont .contentforum { min-height: 60px; margin-left: 160px; padding: 1px 7px 7px 10px; line-height: 14pt; }
+.forum ul.msg .msgcont .contentforum a { text-decoration: underline; font-variant: small-caps; }
+.forum ul.msg .msgcont .contentforum img { vertical-align: -17%; }
+.forum ul.msg .msgcont .contentforum strong { color: #798a00; }
+.forum .headforum { position: relative; }
+.forum img.gameforum { display: block; border-radius: 5px; }
+.forum ul.titlesforum { margin-top: 30px; top: 0; left: 0; z-index: 1; }
+.forum ul.titlesforum li a { color: #2d89c5; }
+
+.forum .headforum { height: 60px; margin-bottom: 10px; }
+a.buttongreen, button.buttongreen { width: 84px; height: 28px; padding: 0; border: 0; border-radius: 0; background: url(../public/img/muxxu/buttongreen_s.gif) no-repeat; color: #4f5a00; font-size: 8pt; line-height: 21pt; text-align: center; text-decoration: none; display: block; cursor: pointer; }
+a.buttongreen:hover, button.buttongreen:hover { background: url(../public/img/muxxu/buttongreen_s_over.gif) no-repeat; }
+/* L'image fait 84 pixels : ses bords restent nets, son milieu s'étire avec le texte */
+.forum .menuforum a.buttongreen { box-sizing: border-box; width: auto; min-width: 84px; padding: 0 4px; white-space: nowrap; background: none; border: 6px solid transparent; border-image: url(../public/img/muxxu/buttongreen_s.gif) 6 fill; line-height: 16px; }
+.forum .menuforum a.buttongreen:hover { background: none; border-image-source: url(../public/img/muxxu/buttongreen_s_over.gif); }
+.forum { color: #424242; font-size: 10pt; }
+.forum a { color: #2d89c5; text-decoration: none; }
+.forum .menuforum { margin: 10px 0; display: flex; justify-content: flex-end; align-items: center; gap: 10px; font-size: 9pt; }
+.forum .menuforum li { margin: 0; }
+.forum .menuforum .left { margin-right: auto; }
+.forum .fnew { background: #b62816; color: #fff; border-radius: 8px; padding: 0 6px; font-size: 8pt; font-weight: bold; }
+.forum ul.msg .contentforum { overflow-wrap: anywhere; }
+.forum ul.msg .contentforum img { vertical-align: -17%; }
+.forum .edited { font-size: 8pt; color: #8f8e8c; margin-top: 8px; }
+.clear { clear: both; }
+.forum .fsep { text-align: center; color: #b62816; font-weight: bold; font-size: 9pt; margin-bottom: 6px; }
+.forum .posttitle { display: block; font-size: 13pt; font-weight: bold; color: #0d5e93; }
+.forum .quote { display: block; border-left: 3px solid #91c1e4; padding-left: 8px; margin: 3px 0; color: #6b7f8f; }
+.forum .spoil { background: #424242; color: transparent; border-radius: 3px; padding: 0 3px; cursor: pointer; }
+.forum .spoil * { visibility: hidden; }
+.forum .spoil.on { background: #d9e6ef; color: inherit; }
+.forum .spoil.on * { visibility: visible; }
+.forumreply { border-collapse: collapse; margin-top: 10px; }
+.forum .forumreply th { color: #2d89c5; letter-spacing: 0; vertical-align: top; text-align: left; padding: 6px 10px 0 0; white-space: nowrap; }
+.forum .forumreply td { padding-bottom: 8px; }
+.forum textarea, .forum .field { border-color: #91c1e4; color: #424242; }
+.forum textarea { display: block; width: 560px; max-width: 100%; height: 120px; resize: vertical; }
+.forum .field { width: 400px; max-width: 100%; }
+.forum .contentforum textarea { width: 100%; }
+.formatbar { margin: 5px 0 3px; }
+.forum .formatbar > a, .forum ul.msg .msgcont .contentforum .formatbar > a { display: inline-flex; align-items: center; justify-content: center; vertical-align: top; box-sizing: border-box; min-width: 26px; height: 22px; line-height: 1; padding: 0 2px; margin-right: 3px; background: #eff4f9; border: 1px solid #91c1e4; border-radius: 3px; color: #0b376e; font-family: Georgia, serif; font-variant: normal; text-align: center; text-decoration: none; }
+.forum .formatbar > a:hover { background: #dfeaf2; }
+.formatbar > a img { display: block; }
+.formatbar .eye { width: 16px; height: 10px; }
+.myfruits { width: 560px; max-width: 100%; max-height: 150px; overflow: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 5px; padding: 6px; background: #fff; border: 1px solid #91c1e4; border-radius: 3px; font-size: 9pt; }
+.myfruits img { cursor: pointer; }
+.myfruits img:hover { transform: scale(1.25); }
+.smileybar { width: 560px; max-width: 100%; margin-top: 4px; }
+.smileybar img { cursor: pointer; margin: 1px; }
+.fpreview { max-width: 560px; max-height: 260px; overflow: auto; margin: 8px 0 0; padding: 5px 8px 7px; border: 1px dashed #91c1e4; border-radius: 3px; background: #f8fbfe; line-height: 14pt; overflow-wrap: anywhere; }
+.contentforum .fpreview { max-width: none; }
+.fpreview > b { display: block; margin-bottom: 2px; color: #2d89c5; font-size: 8pt; font-variant: small-caps; letter-spacing: 1px; }
+.fpreview img { vertical-align: -17%; }
+.fpreview strong { color: #798a00; }
+.forum img.fruit { vertical-align: middle; }
+.forum .roll { display: inline-flex; align-items: center; gap: 4px; margin: 0 2px; padding: 0 6px 0 3px; height: 20px; vertical-align: middle; background: #0b376e; border-radius: 3px; color: #fff; font-size: 9pt; font-weight: bold; }
+.forum .share { margin: 10px 0 0; font-size: 8pt; text-align: center; }
+.forum .fpfoot { display: flex; gap: 12px; align-items: center; }
+@media (max-width: 900px) {
+	.forum ul.msg .separator { background: none; }
+	.forum ul.msg .header { float: none; width: auto; }
+	.forum .writername p { width: auto; }
+	.forum ul.msg .msgcont .contentforum { min-height: 0; margin-left: 0; }
+	.forum .headforum { overflow: hidden; }
+	.forum .nicetable .user, .forum .nicetable .forumauthorth { display: none; }
+	.forum table.nicetable td.title, .forum table.nicetable tr.sticky td.title, .forum th.forummainth, .forum th.forumdateth { width: auto; }
+}
