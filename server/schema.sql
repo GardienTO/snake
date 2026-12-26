@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS players (
 	seen_at TIMESTAMPTZ                 -- dernière visite, à la minute près
 );
 ALTER TABLE players ADD COLUMN IF NOT EXISTS twinoid JSONB;     -- stats de l'ancien Snake, si le joueur les montre
+ALTER TABLE players ADD COLUMN IF NOT EXISTS favorite JSONB;    -- main favorite dans l'arène
 CREATE UNIQUE INDEX IF NOT EXISTS players_pseudo ON players (LOWER(pseudo));
 
 CREATE TABLE IF NOT EXISTS avatars (

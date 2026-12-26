@@ -260,6 +260,22 @@ test('forum : on ne montre que les fruits mangés 500 fois', async () => {
 	assert.equal((await read()).text, '{fruit=12}'.repeat(30));
 });
 
+test('main favorite', async () => {
+	const a = await s.player('fidele'), b = await s.player('indecis');
+	const keep = _cards => a.post('arene/favorite', { _cards });
+	const kept = async j => (await j.page('arene'))._favorite;
+	const hand = [CardType.TRAINING];
+	assert.equal(await kept(a), null);
+	assert.deepEqual(await keep(hand), { ok: true });
+	assert.deepEqual(await kept(a), hand);
+	assert.equal(await kept(b), null);
+	for (const bad of [undefined, 'x', [], [999], [CardType.SALT], Array(7).fill(CardType.SALT), [CardType.TRAINING, CardType.SALT]]) assert.match((await keep(bad)).error, /ne peut pas/);
+	assert.deepEqual(await kept(a), hand);
+	assert.deepEqual(await keep(null), { ok: true });
+	assert.equal(await kept(a), null);
+	assert.equal((await fetch(s.url + 'arene/favorite', { method: 'POST', headers: { 'X-Snake': '1' } })).status, 401);
+});
+
 test('commentaires sous un replay', async () => {
 	const a = await s.player('commentateur'), b = await s.player('lecteur'), chief = await s.player('gardien');
 	await db.exec('UPDATE players SET admin = TRUE WHERE id = $1', chief.id);

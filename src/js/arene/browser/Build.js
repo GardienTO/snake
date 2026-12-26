@@ -1,6 +1,7 @@
 import { bind } from '../../common/compat.js';
 import { Lang } from '../../common/Lang.js';
 import { Browser } from '../Browser.js';
+import { Favorite } from './Favorite.js';
 
 export class Build extends Browser {
 	construct(data) {
@@ -12,6 +13,7 @@ export class Build extends Browser {
 
 		const handOk = this.checkHand();
 		if(data._plays < 10 && handOk ) this.initScroller(Lang.BROWSER_TUTO);
-		if( !handOk) this.displayWarning(Lang.BROWSER_NO_CARD);
+		if( handOk ) this.favorite = new Favorite(data._favorite);
+		else this.displayWarning(Lang.BROWSER_NO_CARD);
 	}
 }

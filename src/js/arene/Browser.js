@@ -48,6 +48,7 @@ export class Browser extends Obj {
 			scroll: null,
 			buts: null,
 			centralField: null,
+			favorite: null,
 		});
 	}
 
@@ -115,6 +116,7 @@ export class Browser extends Obj {
 	majInter() {
 		this.majTuto();
 		this.mojoBox.setValue( this.mojoMax - this.mojoTotal );
+		this.favorite?.maj();
 	}
 	majTuto() {
 		if( this.data._plays >= Browser.TUTO_PLAY ) return;
@@ -164,8 +166,10 @@ export class Browser extends Obj {
 		this.screen.update();
 	}
 	updateSelection() {
+		this.favorite?.checkOut();
 		this.nav.update();
 		this.updateHand();
+		this.favorite?.checkIn();
 	}
 
 	updateHand() {
@@ -204,9 +208,8 @@ export class Browser extends Obj {
 
 		if( this.selection != null ) this.removeCard(this.selection);
 
-		if(this.mojoBox.isAction() ) {
-			this.initFade();
-		}
+		if(this.mojoBox.isAction() ) this.initFade();
+		else this.favorite?.click();
 	}
 
 	addCard(hc) {
@@ -282,6 +285,7 @@ export class Browser extends Obj {
 		this.coef = 0;
 
 		if( this.fieldTuto != null ) this.fieldTuto.alpha = 0;
+		if( this.favorite != null ) this.favorite.visible = false;
 
 		for (const hc of this.hand) hc.moveToGamePos();
 	}
