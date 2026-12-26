@@ -1,4 +1,5 @@
 // Échanges avec le serveur : JSON en POST, et WebSocket pour le tournoi
+import { host } from '../flash/system.js';
 
 export const Codec = {
 	displayError(e) {
@@ -18,6 +19,7 @@ export const Codec = {
 		});
 		const rep = await r.json();
 		if (!r.ok) throw new Error(rep?.error || 'erreur ' + r.status);
+		if (rep?._rewards) host.call('_rewards', rep._rewards);
 		return rep;
 	},
 	async load(url, data, run) {

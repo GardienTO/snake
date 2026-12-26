@@ -1,6 +1,7 @@
 // Quêtes d'origine : une carte offerte pour chacune (elle sort aussi dans les tirages)
 import { DFruit } from '../../src/js/common/DFruit.js';
 import { CardType } from '../../src/js/common/CardType.js';
+import { db } from '../core/db.mjs';
 import { addCards } from './cards.mjs';
 
 const POKARAN = DFruit.LIST.findIndex(f => f.rank === 0);
@@ -42,4 +43,14 @@ export async function titles(q, player) {
 		j.tournaments >= 1 && 'Fortiche', j.tournaments >= 5 && 'Trop balèze',
 		j.cards >= Object.keys(CardType).length && 'Cartophile',
 	].filter(Boolean);
+}
+
+// Récompenses gagnées depuis la dernière fois. La toute première, on les note sans annoncer les anciennes
+export async function newRewards(player) {
+	const all = await titles(db, player), seen = await db.val('SELECT rewards FROM players WHERE id = $1', player);
+	const l = all.filter(t => !seen?.includes(t));
+	if (seen && !l.length) return [];
+	// Deux pages ouvertes ensemble : une seule les annonce
+	const noted = await db.exec('UPDATE players SET rewards = $2 WHERE id = $1 AND rewards IS NOT DISTINCT FROM $3::jsonb', player, JSON.stringify([...seen ?? [], ...l]), seen && JSON.stringify(seen));
+	return seen && noted ? l : [];
 }

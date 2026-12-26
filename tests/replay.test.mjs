@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { loadImages, report } from '../server/game/engine.mjs';
 import { Main } from '../src/js/arene/Main.js';
 import { CardType } from '../src/js/common/CardType.js';
-import { Bitmap, BitmapData, SharedObject, Sprite, host, nextFrame } from '../src/js/flash/index.js';
+import { Bitmap, BitmapData, SharedObject, Sprite, between, host, nextFrame, track } from '../src/js/flash/index.js';
 import { pieces } from '../src/js/pages/photos.js';
 import { Screen } from '../src/js/pix/index.js';
 import { bot } from './helpers.mjs';
@@ -185,4 +185,62 @@ test('le réglage du sang : rouge, taches claires ou aucun', async () => {
 		}
 		if (!wanted) assert.ok(sol.px32.every(p => !p), 'rien au sol');
 	}
+});
+
+test('les images entre deux pas montrent le serpent qui avance, sans toucher à la partie', async () => {
+	const hand = ['POTION_ORANGE', 'SCISSOR', 'PRUNE'].map(n => CardType[n]), r = await bot(1003, hand);
+	Object.assign(SharedObject.getLocal('snake').data, { shakes: true, flashes: true, replaySpeed: 0 });
+	Main.main({ mode: 'replay', data: { _id: 1, _hand: hand, _sid: 1003, _v: 2, _rec: r.rec, _player: { _name: 'Alice', _avatar: '' }, _score: r.report.score, _dateString: '26/12/2026' } });
+	const l = Main.replay, places = [];
+	const visit = o => {
+		places.push(o._x, o._y, o._sx, o._sy, o._rot, o._g);
+		o.children?.forEach(visit);
+	};
+	const state = () => {
+		places.length = 0;
+		visit(Screen.me.trg);
+		const s = l.game.snake;
+		return [...places, s.x, s.y, s.angle, s.length, s.rlength, s.queue, s.trq.length, l.game.parts.length];
+	};
+	host.smooth = true;
+	try {
+		let glides = 0;
+		for (let i = 0; !l.results; i++) {
+			assert.ok(i < 5000);
+			nextFrame();
+			const sn = l.game.snake, before = state();
+			for (const k of [0.1, 0.6]) Screen.me.show(k);
+			assert.ok(before.every((v, j) => v === state()[j] || Number.isNaN(v)), 'le jeu retrouve tout en place');
+			if (!sn.late || sn.dead) continue;
+			glides++;
+			const [a, b] = [0.9, 0.1].map(late => sn.constructor.getRings(sn.trq, sn.length, late)[0]);
+			const far = Math.hypot(sn.trq[0].x - a.x, sn.trq[0].y - a.y), near = Math.hypot(sn.trq[0].x - b.x, sn.trq[0].y - b.y);
+			assert.ok(near < far, 'la tête avance d\'une image à l\'autre');
+		}
+		assert.ok(glides > 100);
+		assert.deepEqual(report(l.game), r.report);
+		l.toggle();
+		nextFrame();
+		nextFrame();
+		Screen.me.show(0.5);
+		assert.equal(Screen.me.show(0.7), false, 'en pause, rien à redessiner');
+	} finally {
+		host.smooth = false;
+	}
+});
+
+test('entre deux pas, un objet glisse ; déplacé d\'un coup, il ne traverse pas l\'écran', () => {
+	const root = new Sprite(), o = new Sprite(), seen = [];
+	root.addChild(o);
+	const show = (l, k) => between(l, k, () => seen.push(o.x));
+	track(root);
+	track(new Sprite());
+	o.x = 10;
+	const l = track(root);
+	for (const k of [0, 0.3, 0.9]) show(l, k);
+	o.x = 300;
+	show(track(root), 0.5);
+	assert.deepEqual(seen, [0, 3, 9, 300]);
+	assert.equal(o.x, 300);
+	assert.deepEqual(track(root), [], 'immobile');
 });

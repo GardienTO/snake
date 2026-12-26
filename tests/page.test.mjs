@@ -74,6 +74,17 @@ test('commentaires sous un replay', { skip }, async () => {
 	const none = await open('replay', c.cookie, '?id=999999');
 	assert.doesNotMatch(none.text, /Commentaires/);
 });
+test('récompense débloquée', { skip }, async () => {
+	const c = await s.player('chanceux');
+	await db.exec('UPDATE players SET lotteries = 1 WHERE id = $1', c.id);
+	assert.equal((await open('joueur', c.cookie, '?id=' + c.id)).toast, '', 'rien pour celles d\'avant');
+	await db.exec('UPDATE players SET lotteries = 3 WHERE id = $1', c.id);
+	const r = await open('arene', c.cookie);
+	assert.deepEqual(r.errors, []);
+	assert.match(r.toast, /Récompense débloquée !\s*Bordé de nouilles/);
+	assert.doesNotMatch(r.toast, /Gros chanceux/);
+	assert.equal((await open('arene', c.cookie)).toast, '', 'une seule fois');
+});
 test('partie jamais reçue par le serveur : renvoyée à la page suivante', { skip }, async () => {
 	const c = await s.player('coupure'), hand = [CardType.WINDMILL_SMALL, CardType.SALT];
 	const key = 'snake:unsent:' + c.id, lost = { _id: 999999, _score: 5, _record: '' };
@@ -127,7 +138,7 @@ test('réglages', { skip }, async () => {
 	const memory = { 'so:snake': JSON.stringify({ controlType: 2, controlRepeat: 9, gore: false, stains: false, keys: [49, 90, 69, 82, 84, 89], shakes: false, large: true }) };
 	const r = await open('reglages', a.cookie, '', { memory });
 	assert.deepEqual(r.errors, []);
-	assert.match(r.text, /Contrôles.*Clavier B.*Touches des cartes.*Sang.*Replays/s);
+	assert.match(r.text, /Contrôles.*Clavier B.*Touches des cartes.*Mouvements fluides.*Sang.*Replays/s);
 	assert.deepEqual(JSON.parse(r.memory['so:snake']), JSON.parse(memory['so:snake']), 'ouvrir la page ne change rien');
 	const game = await open('arene', a.cookie, '', { memory });
 	assert.deepEqual(game.errors, []);

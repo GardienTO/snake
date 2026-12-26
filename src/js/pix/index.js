@@ -1,4 +1,4 @@
-import { Bitmap, BitmapData, BlendMode, ColorMatrixFilter, ColorTransform, Matrix, Point, Rectangle, Sprite, host } from '../flash/index.js';
+import { Bitmap, BitmapData, BlendMode, ColorMatrixFilter, ColorTransform, Matrix, Point, Rectangle, Sprite, between, host, track } from '../flash/index.js';
 import { Obj, int, random, remove } from '../common/compat.js';
 import { Col, Num } from '../mt/Lib.js';
 
@@ -190,6 +190,7 @@ export class Element extends Sprite {
 		this.x = this.y = -100;
 		this.visible = true;
 		this.filters = [];
+		this._pose = null;
 	}
 }
 
@@ -397,14 +398,32 @@ export class Screen extends Bitmap {
 		this.bitmapData = new BitmapData(int(w / scale), int(h / scale), false, 0);
 		this.scaleX = this.scaleY = scale;
 		this.nextFilters = [];
+		this.moving = [];
+		this.fresh = false;
 	}
 	update() {
+		const filters = this.nextFilters;
+		this.nextFilters = [];
 		// Onglet caché : personne ne regarde
-		if (host.hidden) return void (this.nextFilters = []);
+		if (host.hidden) return;
+		this.moving = [];
+		this.effects = filters;
+		if (!host.smooth) return this.draw();
+		this.moving = track(this.trg);
+		this.fresh = true;
+	}
+	draw() {
 		const b = this.bitmapData;
 		b.fillRect(b.rect, 0xFFFF0000);
 		b.draw(this.trg);
-		while (this.nextFilters.length > 0) b.applyFilter(b, b.rect, new Point(0, 0), this.nextFilters.shift());
+		for (const f of this.effects) b.applyFilter(b, b.rect, new Point(0, 0), f);
+	}
+	// Image à la fraction k du pas en cours ; faux si celle déjà dessinée est encore bonne
+	show(k) {
+		if (!this.fresh && !this.moving.length) return false;
+		this.fresh = false;
+		between(this.moving, k, () => this.draw());
+		return true;
 	}
 	setColorMatrix(m, c) {
 		const id = [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0];

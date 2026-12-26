@@ -20,6 +20,7 @@ export const host = {
 	readyImage: url => null,
 	photos: [],
 	hidden: false,
+	smooth: false,
 	read: name => null,
 	write(name, text) { },
 };

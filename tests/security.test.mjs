@@ -155,7 +155,7 @@ test('un nouveau record du site est à vérifier', async () => {
 		await others(50, 1);
 		assert.doesNotMatch(await play(), /record/, 'trop peu de parties');
 		await db.exec('DELETE FROM games');
-		await others(100, 1);
+		await others(100, -1);
 		assert.match(await play(), /nouveau record du site/);
 		await others(1, 1e8);
 		assert.doesNotMatch(await play(), /record/);

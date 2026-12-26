@@ -14,6 +14,7 @@ export class Nav extends Obj {
 			slots: null,
 			scroll: null,
 			vx: NaN,
+			width: null,
 			root: null,
 			active: false,
 			selection: null,
@@ -51,6 +52,7 @@ export class Nav extends Obj {
 	}
 
 	maj() {
+		this.width = null;
 		this.slots.sort(bind(this, this.sortId));
 
 		const a = this.slots.slice();
@@ -175,6 +177,7 @@ export class Nav extends Obj {
 
 		for (const slot of this.slots) {
 			if( slot.tx != null ) {
+				this.width = null;
 				const dx = slot.tx - slot.card.sprite.x;
 				slot.card.sprite.x += dx * 0.5;
 				if( Math.abs(dx) < 2 ) {
@@ -182,6 +185,8 @@ export class Nav extends Obj {
 					slot.tx = null;
 				}
 			}
+			// Hors de l'écran, une carte n'est pas dessinée
+			slot.card.sprite.visible = Math.abs(this.scroll.x + slot.card.sprite.x - Cs.mcw * 0.5) < Cs.mcw * 0.5 + Card.WIDTH * 2;
 		}
 
 		if( !this.active ) {
@@ -214,7 +219,9 @@ export class Nav extends Obj {
 		if( this.active ) tvx = -dx * 0.3;
 		this.vx = tvx;
 
-		this.scroll.x = Num.mm(Cs.mcw-(this.scroll.width+4), this.scroll.x + this.vx, 0 );
+		// Mesurer les 131 cartes coûte cher : seulement quand elles ont bougé
+		this.width ??= this.scroll.width;
+		this.scroll.x = Num.mm(Cs.mcw-(this.width+4), this.scroll.x + this.vx, 0 );
 		this.scroll.x = int(this.scroll.x);
 
 		this.scroll.filters = [];

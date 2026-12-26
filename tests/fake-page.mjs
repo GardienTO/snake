@@ -70,5 +70,5 @@ if (click) nodes().find(e => e.tagName === 'BUTTON' && [e.textContent, e.title].
 const dialog = nodes().some(e => e.tagName === 'DIALOG' && e.open);
 const cards = nodes().filter(e => e.className?.startsWith('card')).map(e => e.title.split(' : ')[0]);
 const rewards = nodes().filter(e => /^reward( no)?$/.test(e.className)).map(e => e.className === 'reward');
-parentPort.postMessage({ memory, cards, rewards, dialog, errors, images, colors, text: Object.values(elements).map(e => e.text).join(' ') });
+parentPort.postMessage({ memory, cards, rewards, dialog, errors, images, colors, toast: body.text, text: Object.values(elements).map(e => e.text).join(' ') });
 process.exit(0);

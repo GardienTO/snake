@@ -1,5 +1,6 @@
 import { Maths } from '../../common/maths.js';
-import { Sprite } from '../../flash/index.js';
+import { Graphics, Sprite } from '../../flash/index.js';
+import { Snake } from '../Snake.js';
 import { Stage } from '../Stage.js';
 import { Num } from '../../mt/Lib.js';
 import { Snk } from '../../common/Snk.js';
@@ -22,6 +23,8 @@ export class BlackSnake extends Fx {
 			trq: null,
 			queue: null,
 			card: null,
+			moves: 0,
+			late: 0,
 		});
 	}
 	static RAY = 4;
@@ -40,6 +43,7 @@ export class BlackSnake extends Fx {
 		this.an = -3.14;
 		this.length = 50;
 		this.mcq = new Sprite();
+		this.mcq.glide = this;
 		this.stg.dm.add(this.mcq, Stage.DP_SNAKE);
 	}
 
@@ -59,6 +63,7 @@ export class BlackSnake extends Fx {
 		this.y += Snk.sin(this.an) * this.speed;
 		this.trq.unshift( { x:this.x, y:this.y, h:0.0 } );
 		if( this.trq.length > 50 ) this.trq.pop();
+		this.moves++;
 
 		this.testCols();
 
@@ -66,13 +71,25 @@ export class BlackSnake extends Fx {
 		if ( !this.card.active ) this.vanish();
 	}
 
+	track(follows) {
+		this.late = follows ? this.moves : 0;
+		this.moves = 0;
+		return this.late > 0;
+	}
+	drawAt(k) {
+		const bs = Object.create(this);
+		const gfx = new Graphics();
+		bs.buildQueue( this.late * (1 - k) );
+		bs.trace(gfx);
+		return gfx;
+	}
 	draw() {
 		this.buildQueue();
-		if (this.queue.length == 0) return;
-
 		const gfx = this.mcq.graphics;
 		gfx.clear();
-
+		this.trace(gfx);
+	}
+	trace(gfx) {
 		for (let i = 0; i < 2; i++){
 			const cur = this.queue[0];
 
@@ -91,31 +108,8 @@ export class BlackSnake extends Fx {
 		}
 	}
 
-	buildQueue() {
-		this.queue = [];
-		let parc = 0.0;
-		let id = 0;
-		let cur = this.trq[0];
-		while (true) {
-			const p = this.trq[id];
-			let nx = p.x;
-			let ny = p.y;
-			const dx = cur.x - p.x;
-			const dy = cur.y - p.y;
-			const dist = Math.sqrt(dx * dx + dy * dy);
-			if ( parc + dist > this.length ) {
-				const rdist = this.length - parc;
-				const coef = rdist / dist;
-				nx = cur.x - coef * dx;
-				ny = cur.y - coef * dy;
-			}
-			parc += dist;
-			this.queue.push({x:nx,y:ny,size:1.0, pos:parc});
-			cur = p;
-			id += 3;
-			if ( id >= this.trq.length ) break;
-			if ( parc >= this.length ) break;
-		}
+	buildQueue(late = 0) {
+		this.queue = Snake.getRings(this.trq, this.length, late);
 
 		const lim = 10.0;
 		const a = [];

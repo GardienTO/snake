@@ -81,6 +81,23 @@ test('la partie d\'essai ne compte pas', async () => {
 	assert.equal((await a.post('arene/start', { _cards: [CardType.TRAINING], _v: Data.GAME_VERSION }))._id, -3);
 });
 
+test('une récompense gagnée est annoncée une fois', async () => {
+	const a = await s.player('collectionneur');
+	await a.page('arene');
+	const missing = Object.values(CardType).slice(0, -1);
+	await give(a, ...missing);
+	await db.exec('UPDATE players SET tokens = 100000 WHERE id = $1', a.id);
+	assert.ok(!('_rewards' in await a.post('buyCard', { _type: ShopRequestType.CRT_TICKET })), 'il manque une carte');
+	await give(a, ...Object.values(CardType));
+	const buy = () => a.post('buyCard', { _type: ShopRequestType.CRT_SINGLE });
+	assert.deepEqual((await buy())._rewards, ['Cartophile']);
+	assert.ok(!('_rewards' in await buy()));
+	await db.exec('DELETE FROM cards WHERE player = $1 AND type = 0', a.id);
+	await a.page('arene');
+	await give(a, 0);
+	assert.ok(!('_rewards' in await a.post('buyCard', { _type: ShopRequestType.CRT_TICKET })), 'perdue puis regagnée : déjà annoncée');
+});
+
 test('un score inventé ou une partie trop rapide sont refusés', async () => {
 	const a = await s.player('triche');
 	const hand = [CardType.WINDMILL_BIG, CARDS.findIndex(c => c.mojo === 2)];

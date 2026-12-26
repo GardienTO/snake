@@ -60,6 +60,7 @@ export class DisplayObject extends listener(Obj) {
 		this.parent = null;
 		this.name = '';
 		this.cacheAsBitmap = false;
+		this.glide = this._pose = null;
 	}
 	get x() { return this._x; }
 	set x(v) { this._x = twips(v); }

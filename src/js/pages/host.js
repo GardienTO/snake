@@ -1,16 +1,18 @@
-import { BitmapData, Lib, SharedObject, host, mouse, nextFrame, registerImage } from '../flash/index.js';
+import { BitmapData, Lib, SharedObject, between, host, mouse, nextFrame, registerImage, track } from '../flash/index.js';
 import { samePixels } from '../flash/pixels.js';
 import { readPng } from '../common/png.js';
 import { Codec } from '../common/Codec.js';
+import { Screen } from '../pix/index.js';
 import { createPhotos } from './photos.js';
 
-// Fait vivre un écran du jeu dans un canvas : 40 images par seconde, souris, clavier, images
+// Fait vivre un écran du jeu dans un canvas : 40 pas par seconde, images intermédiaires au rythme de l'écran, souris, clavier
 
 const STEP = 25, MARGIN = 4;
+const SHORTEST = 5.5;
 const GAME_KEYS = new Set([32, 37, 38, 39, 40]);
 const urls = import.meta.glob('../../gfx/*.png', { query: '?url', import: 'default', eager: true });
 
-async function loadImages(names) {
+export async function loadImages(names) {
 	await Promise.all(names.map(async name => {
 		const r = await fetch(urls[`../../gfx/${name}.png`]);
 		if (!r.ok) throw new Error('image absente : ' + name);
@@ -112,10 +114,12 @@ function protect(f) {
 	}
 }
 function advance(n) {
+	host.smooth = SharedObject.getLocal('snake').data.smooth !== false;
+	if (Screen.me) Screen.me.moving = [];
 	for (let i = 0; i < n; i++) protect(nextFrame);
 }
 
-export async function start({ canvas, width, height, images, launch }) {
+export async function start({ canvas, width, height, launch }) {
 	const w = width >> 1, h = height >> 1;
 	Lib.current.stage.stageWidth = width;
 	Lib.current.stage.stageHeight = height;
@@ -125,7 +129,6 @@ export async function start({ canvas, width, height, images, launch }) {
 	bindHost(canvas);
 	Codec.displayError = e => window.dispatchEvent(new CustomEvent('snake:error', { detail: e }));
 
-	await loadImages(images);
 	const drawing = canvas.getContext('2d', { alpha: false });
 	const screen = new BitmapData(w, h, false, 0xFFFFFF);
 	const image = new ImageData(screen.px, w, h);
@@ -138,16 +141,25 @@ export async function start({ canvas, width, height, images, launch }) {
 	// Toile vidée par le navigateur : tout redessiner
 	canvas.addEventListener('contextrestored', () => shown.fill(0));
 
+	// Ce que le jeu pose directement sur la scène, hors de son écran
+	let moving = [];
 	let before = performance.now(), rest = STEP;
 	const loop = t => {
+		// Écran à 240 Hz : une image sur deux suffit
+		if (t - before < SHORTEST) return void requestAnimationFrame(loop);
 		rest += Math.min(t - before, 250);
 		before = t;
 		const n = Math.floor(rest / STEP);
 		rest -= n * STEP;
 		if (n) {
 			advance(n);
+			moving = host.smooth ? track(Lib.current) : [];
+		}
+		let changed = n > 0 || moving.length > 0;
+		protect(() => changed = Screen.me?.show(rest / STEP) || changed);
+		if (changed) {
 			screen.fillRect(screen.rect, 0xFFFFFFFF);
-			screen.draw(Lib.current, half);
+			between(moving, rest / STEP, () => screen.draw(Lib.current, half));
 			// Image inchangée : le navigateur n'a rien à réafficher
 			if (!samePixels(pixels, shown)) {
 				shown.set(pixels);
@@ -155,9 +167,9 @@ export async function start({ canvas, width, height, images, launch }) {
 				protect(photos);
 			}
 		}
-		// Le jeu fait 40 images par seconde : on dort jusqu'à la suivante au lieu de suivre un écran à 144 ou 240 Hz
+		// Rien ne bouge : on dort jusqu'au prochain pas
 		const wait = STEP - rest - (performance.now() - t) - MARGIN;
-		if (wait > MARGIN) setTimeout(() => requestAnimationFrame(loop), wait);
+		if (wait > MARGIN && !moving.length && !Screen.me?.moving.length) setTimeout(() => requestAnimationFrame(loop), wait);
 		else requestAnimationFrame(loop);
 	};
 	requestAnimationFrame(loop);

@@ -14,7 +14,7 @@ import { FORUM, forumPage } from '../game/forum.mjs';
 import { avatarImage, claimBonus, isAdmin, setAvatar, tokensPage } from '../game/players.mjs';
 import { arenaPage, finish, fruitsPage, replayPage, saveFavorites, start } from '../game/games.mjs';
 import { receive } from '../game/live.mjs';
-import { questsPage } from '../game/quests.mjs';
+import { newRewards, questsPage } from '../game/quests.mjs';
 import { settings } from '../game/settings.mjs';
 import { ranking, scoresPage } from '../game/scores.mjs';
 import { startTournament, tournamentPage } from '../game/tournament.mjs';
@@ -37,6 +37,9 @@ const ACTIONS = {
 	'api/bonus': claimBonus, 'api/avatar': (j, d) => setAvatar(j, d ?? {}),
 	'api/twinoid': importTwinoid, 'api/twinoid/remove': removeTwinoid,
 };
+
+// Ce qui peut débloquer une récompense
+const EARNING = ['arene/end', 'tournoi/end', 'buyCard'];
 
 export const CLOSED = 'Snake est fermé pour travaux. Revenez un peu plus tard !';
 
@@ -87,6 +90,8 @@ export function apiRoutes() {
 		else if (Object.hasOwn(PAGES, name)) out.data = me ? await PAGES[name](me.id, req.query) : null;
 		else if (name === 'aide') out.data = publicPrices();
 		else if (name !== 'index') throw new HttpError('Page inconnue.', 404);
+		const rewards = me ? await newRewards(me.id) : [];
+		if (rewards.length) out.rewards = rewards;
 		res.json(out);
 	});
 	const needAdmin = req => {
@@ -120,6 +125,10 @@ export function apiRoutes() {
 		else await db.exec('DELETE FROM friends WHERE player = $1 AND friend = $2', me, id);
 		res.json({ ok: true });
 	});
-	for (const [name, f] of Object.entries(ACTIONS)) r.post('/' + name, async (req, res) => res.json(await f(needPlayer(req), req.body ?? {})));
+	for (const [name, f] of Object.entries(ACTIONS)) r.post('/' + name, async (req, res) => {
+		const id = needPlayer(req), out = await f(id, req.body ?? {});
+		const rewards = EARNING.includes(name) ? await newRewards(id) : [];
+		res.json(rewards.length ? { ...out, _rewards: rewards } : out);
+	});
 	return r;
 }

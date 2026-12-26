@@ -8,7 +8,7 @@ const CONTROLS = [
 	['Clavier A', 'les flèches choisissent la direction, espace pour accélérer'],
 	['Clavier B', 'gauche et droite font pivoter le serpent, haut pour accélérer'],
 ];
-const DEFAULTS = { controlType: 0, controlRepeat: 0, keys: undefined, gore: true, stains: undefined, shakes: undefined, flashes: undefined, large: undefined, replaySpeed: undefined };
+const DEFAULTS = { controlType: 0, controlRepeat: 0, keys: undefined, gore: true, stains: undefined, shakes: undefined, flashes: undefined, large: undefined, smooth: undefined, replaySpeed: undefined };
 
 const state = create('b', { className: 'saved' });
 state.setAttribute('role', 'status');
@@ -79,6 +79,7 @@ function draw() {
 		create('h2', { textContent: 'Affichage' }),
 		create('ul', {},
 			checkbox('Grand écran de jeu', 'jusqu\'à 1,5 fois plus grand, selon la place : arène, tournoi et replays', !!o.large, v => keep({ large: v })),
+			checkbox('Mouvements fluides', 'à décocher si votre ordinateur chauffe', o.smooth ?? true, v => keep({ smooth: v })),
 			line(create('span', {}, 'Sang', note('« Aucun » enlève toutes les gouttes et les taches au sol')), blood),
 			checkbox('Secousses de l\'écran', 'quand le serpent se cogne, par exemple', o.shakes ?? true, v => keep({ shakes: v })),
 			checkbox('Flashs sur tout l\'écran', 'à décocher si les éclairs vous gênent les yeux', o.flashes ?? true, v => keep({ flashes: v }))),

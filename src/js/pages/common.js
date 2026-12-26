@@ -3,6 +3,7 @@ import { Texts } from '../common/texts.js';
 import { Unsent } from '../common/Unsent.js';
 import { showCrash } from './crash.js';
 import { readOptions } from './options.js';
+import { showRewards } from './toast.js';
 
 export const pageName = document.body.dataset.page;
 export const $ = s => document.querySelector(s);
@@ -15,6 +16,7 @@ export async function post(action, body = {}) {
 	const r = await fetch(action, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Snake': '1' }, body: JSON.stringify(body) });
 	const j = await r.json().catch(() => null);
 	if (!r.ok) throw Object.assign(new Error(j?.error || 'Le serveur ne répond pas.'), { status: r.status });
+	if (j?._rewards) showRewards(j._rewards);
 	return j;
 }
 export async function load() {
@@ -22,6 +24,7 @@ export async function load() {
 	const j = await r.json().catch(() => null);
 	if (!r.ok) throw new Error(j?.error || 'Le serveur ne répond pas.');
 	if (j.me) sendUnsent(j.me.id);
+	if (j.rewards) showRewards(j.rewards);
 	return j;
 }
 
@@ -51,6 +54,7 @@ addEventListener('snake:_ut', e => {
 	const n = $('#mxtokens');
 	if (n) n.textContent = Number(n.textContent) + Number(e.detail[0]);
 });
+addEventListener('snake:_rewards', e => showRewards(e.detail));
 $('[data-logout]')?.addEventListener('click', async e => {
 	e.preventDefault();
 	await post('api/logout').catch(() => { });
@@ -85,16 +89,21 @@ export async function screen({ width, height, images, module, prepare, public: o
 	const overlay = create('div', { className: 'veil', textContent: 'Chargement…' });
 	const canvas = create('canvas');
 	game.append(canvas, overlay);
+	// Code et images arrivent pendant que le serveur prépare la page
+	const code = Promise.all([module(), import('./host.js')]);
+	const ready = code.then(([, h]) => h.loadImages(images));
+	ready.catch(() => { });
 	try {
 		const p = await load();
 		if (!open && !p.me) return message('Connectez-vous pour jouer.', loginLink()), p;
-		const [{ Main }, { start }] = await Promise.all([module(), import('./host.js')]);
+		const [{ Main }, { start }] = await code;
+		await ready;
 		addEventListener('snake:error', e => {
 			overlay.textContent = e.detail.message;
 			setTimeout(() => overlay.textContent = '', 6000);
 		});
 		addEventListener('snake:crash', e => showCrash(game, e.detail));
-		await start({ canvas, width, height, images, launch: () => Main.main({ time: p.now, ...prepare(p) }) });
+		await start({ canvas, width, height, launch: () => Main.main({ time: p.now, ...prepare(p) }) });
 		overlay.textContent = '';
 		return p;
 	} catch (e) {

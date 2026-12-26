@@ -1,6 +1,6 @@
 import { Maths } from '../common/maths.js';
 import { Cs } from './Cs.js';
-import { BlendMode, DropShadowFilter, Matrix, Rectangle, Sprite } from '../flash/index.js';
+import { BlendMode, DropShadowFilter, Graphics, Matrix, Rectangle, Sprite } from '../flash/index.js';
 import { Stage } from './Stage.js';
 import { FTag, QueueType } from '../common/Protocol.js';
 import { Game } from './Game.js';
@@ -63,6 +63,11 @@ export class Snake extends Obj {
 			lastTurn: null,
 			test: null,
 			glowCoef: null,
+			moves: 0,
+			late: 0,
+			drawn: null,
+			from: null,
+			to: null,
 		});
 	}
 
@@ -81,6 +86,7 @@ export class Snake extends Obj {
 
 		this.mcq = new Sprite();
 		this.root.addChild(this.mcq);
+		this.mcq.glide = this;
 
 		this.invicible = false;
 		this.thrusting = false;
@@ -198,6 +204,7 @@ export class Snake extends Obj {
 		this.test = (this.test + 2) % 628;
 		const c = 0.75+Maths.cos(this.test*0.01)*0.75;
 		this.trq.unshift( { x:this.x, y:this.y, vx:vx*c, vy:vy*c } );
+		this.moves++;
 	}
 
 	checkCols() {
@@ -272,38 +279,89 @@ export class Snake extends Obj {
 	}
 
 	majQueue() {
-		this.queue = [];
+		this.queue = Snake.getRings(this.trq, this.length);
+		if ( this.queue.length > 0 ) this.rlength = this.queue[this.queue.length - 1].pos;
+		if ( this.rlength < this.length && !BlackHole.ACTIVE ) this.fxQueueSpark();
+	}
+	static getRings(trq, length, late = 0, drift = 0) {
+		const queue = [];
 		let parc = 0.0;
-		let id = 0;
-		let cur = this.trq[0];
-		while (id<this.trq.length) {
-			const p = this.trq[id];
+		let cur = null;
+		for (let id = 0; id < trq.length; id += Snake.DRAW_QUEUE_EC) {
+			const p = late > 0 || drift > 0 ? Snake.getPast(trq, id + late, drift) : trq[id];
+			if ( cur == null ) cur = p;
 			let nx = p.x;
 			let ny = p.y;
 			const dx = cur.x - p.x;
 			const dy = cur.y - p.y;
 			const dist = Math.sqrt(dx * dx + dy * dy);
-			if ( parc + dist > this.length ) {
-				const rdist = this.length - parc;
+			if ( parc + dist > length ) {
+				const rdist = length - parc;
 				const coef = rdist / dist;
 				nx = cur.x - coef * dx;
 				ny = cur.y - coef * dy;
 			}
 
 			parc += dist;
-			this.queue.push({x:nx,y:ny,size:1.0, pos:parc});
+			queue.push({x:nx,y:ny,size:1.0, pos:parc});
 			cur = p;
-			id += Snake.DRAW_QUEUE_EC;
-			this.rlength = parc;
-			if ( this.rlength >= this.length ) break;
+			if ( parc >= length ) break;
 		}
-		if ( this.rlength < this.length && !BlackHole.ACTIVE ) this.fxQueueSpark();
+		return queue;
+	}
+	// Le corps passe par où la tête est passée : une fraction de pas plus tôt, il était un peu plus loin sur le tracé
+	static getPast(trq, n, drift) {
+		const last = trq.length - 1;
+		const id = Math.min(int(n), last);
+		const p = trq[id];
+		const p2 = trq[Math.min(id + 1, last)];
+		const c = n - int(n);
+		return {
+			x: p.x + (p2.x - p.x) * c - (drift > 0 ? p.vx * drift : 0),
+			y: p.y + (p2.y - p.y) * c - (drift > 0 ? p.vy * drift : 0),
+		};
+	}
+
+	track(follows) {
+		const moves = this.moves;
+		this.moves = 0;
+		this.from = this.to;
+		this.to = this.drawn;
+		this.late = follows && this.from != null && this.to != null ? moves : 0;
+		return this.late > 0;
+	}
+	drawAt(k) {
+		const late = this.late * (1 - k);
+		const { from, to } = this;
+		const sn = Object.create(this);
+		sn.angle = to.angle - Num.hMod(to.angle - from.angle, 3.14) * (1 - k);
+		sn.length = Math.abs(to.length - from.length) > 4 * this.late ? to.length : to.length - (to.length - from.length) * (1 - k);
+		sn.queue = Snake.getRings(this.trq, sn.length, late, Game.me.have(CardType.POTION_ORANGE) ? 1 + late : 0);
+		const gfx = new Graphics();
+		if ( sn.queue.length < 2 ) return gfx;
+		sn.x = sn.queue[0].x;
+		sn.y = sn.queue[0].y;
+		sn.rlength = sn.queue[sn.queue.length - 1].pos;
+		const dspeed = Game.me.have(CardType.PRUNE) ? 12 : 6;
+		sn.stomach = this.stomach.map(o => ({ ...o, pos: o.pos - dspeed * o.sens * o.speed * (1 + late) }));
+		sn.swell();
+		sn.draw(gfx);
+		return gfx;
 	}
 	drawAll() {
 		this.majQueue();
 
 		if (this.queue.length <2) return;
 
+		this.swell();
+		this.drawn = { angle:this.angle, length:this.length };
+		const gfx = this.mcq.graphics;
+		gfx.clear();
+		this.draw(gfx);
+
+		while ( this.trq.length > 1600 ) this.trq.pop();
+	}
+	swell() {
 		for (const fr of this.stomach) {
 			for (const p of this.queue) {
 				const dif = p.pos -fr.pos;
@@ -319,7 +377,8 @@ export class Snake extends Obj {
 				}
 			}
 		}
-
+	}
+	draw(gfx) {
 		const size = this.queue[0].size;
 		const eyes = [];
 		const edist = 4 + 3 * (size-1);
@@ -358,25 +417,19 @@ export class Snake extends Obj {
 			eyes.push(o);
 		}
 
-		const gfx = this.mcq.graphics;
-		gfx.clear();
-
 		if ( this.tongue != null ) {
 			gfx.lineStyle(2, 0xFF8888);
 			gfx.moveTo(this.x,this.y);
 			gfx.lineTo(this.tongue.x,this.tongue.y);
 		}
 
-		for (const o of eyes) if (!o.front) this.drawEye(o);
+		for (const o of eyes) if (!o.front) Snake.drawEye(o, gfx);
 
-		Snake.drawQueue(this.queue,gfx);
+		Snake.drawQueue(this.queue, gfx, 1.0, this);
 
-		for (const o of eyes) if (o.front) this.drawEye(o);
-
-		while ( this.trq.length > 1600 ) this.trq.pop();
+		for (const o of eyes) if (o.front) Snake.drawEye(o, gfx);
 	}
-	drawEye(fe) {
-		const gfx = this.mcq.graphics;
+	static drawEye(fe, gfx) {
 		gfx.beginFill(fe.color);
 		gfx.lineStyle(1, fe.line,1);
 		let h = (1 - fe.size) * 5;
@@ -384,9 +437,8 @@ export class Snake extends Obj {
 		gfx.drawCircle(fe.x, fe.y+h, fe.ray);
 		gfx.endFill();
 	}
-	static drawQueue( a , gfx, size = 1.0 ) {
+	static drawQueue( a , gfx, size = 1.0, sn = Game.me.snake ) {
 		if( !Game.me.willDraw ) return;
-		const sn = Game.me.snake;
 		const pal = sn.pal;
 		if (a.length == 0 ) return;
 		const q = a.slice();

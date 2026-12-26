@@ -9,6 +9,18 @@ a { color: #2b8a00; }
 a img { border: 0; }
 [hidden] { display: none !important; }
 
+/* d'une page à l'autre : un court fondu */
+@view-transition { navigation: auto; }
+::view-transition-group(root) { animation-duration: .15s; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+/* récompense débloquée */
+.toast { position: fixed; top: 14px; left: 50%; z-index: 1000; display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 10px; background: #349611; border: 2px solid #1f6b05; border-radius: 6px;
+	box-shadow: 0 4px 14px rgba(0, 0, 0, .45); color: #fff; text-decoration: none; transform: translateX(-50%); animation: toast 5.5s both; }
+.toast i { width: 32px; height: 32px; background: url(../public/img/recompenses.png); image-rendering: pixelated; }
+.toast b { display: block; color: #ffd84a; font-variant: small-caps; font-size: 11pt; }
+@keyframes toast { 0%, 100% { transform: translate(-50%, -100px); } 8%, 92% { transform: translate(-50%, 0); } }
+
 /* bandeau rouge du haut */
 .mxtophead { background: url(../public/img/band.gif) repeat-x 0 12px; }
 .mxtopmenu { background: #b62816 url(../public/img/muxxu/top_bg.gif) repeat-x; }

@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS players (
 ALTER TABLE players ADD COLUMN IF NOT EXISTS twinoid JSONB;     -- stats de l'ancien Snake, si le joueur les montre
 ALTER TABLE players ADD COLUMN IF NOT EXISTS favorite JSONB;    -- mains favorites dans l'arène
 UPDATE players SET favorite = jsonb_build_array(favorite) WHERE jsonb_typeof(favorite -> 0) = 'number';     -- une seule, avant
+ALTER TABLE players ADD COLUMN IF NOT EXISTS rewards JSONB;     -- récompenses déjà annoncées au joueur
 CREATE UNIQUE INDEX IF NOT EXISTS players_pseudo ON players (LOWER(pseudo));
 
 CREATE TABLE IF NOT EXISTS avatars (
