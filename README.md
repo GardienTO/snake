@@ -45,7 +45,7 @@ npm test        # tests du jeu, du serveur et des pages construites, sans Postgr
 | `server/` | Le serveur : démarrage (`index.mjs`), réglages (`config.mjs`), schéma PostgreSQL (`schema.sql`) |
 | `server/controllers/`, `server/routes/` | Connexion Eternaltwin, API et pages |
 | `server/core/` | Base de données, sessions, limites de débit |
-| `server/game/` | Règles du site : parties, boutique, tournois, forum, administration… |
+| `server/game/` | Règles du site : parties, boutique, tournois, forum, commentaires, administration… |
 | `build/` | Le serveur construit par `npm run build`, lancé par `npm start` ; pas dans le dépôt |
 | `docker/` | Eternaltwin de test, pour `compose.yaml` |
 

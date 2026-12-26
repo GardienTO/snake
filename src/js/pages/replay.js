@@ -7,7 +7,11 @@ const p = await screen({
 	prepare: p => ({ mode: 'replay', dom: location.href, data: p.data }),
 });
 const l = p && (await module()).Main.replay;
-if (l) bar(l);
+if (l) {
+	bar(l);
+	const { showComments } = await import('./comments.js');
+	showComments(p.data._id, p.me, p.comments);
+}
 
 function bar(l) {
 	const PER_SECOND = 40;

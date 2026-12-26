@@ -50,6 +50,14 @@ test('retours refusés', async () => {
 	assert.equal((await p.comeBack({ code: 'Bob' })).status, 400, 'un retour ne sert qu\'une fois');
 });
 
+test('la connexion ramène au replay qu\'on regardait', async () => {
+	for (const [id, to] of [['12', '/replay?id=12'], ['//mechant.example', '/arene'], ['1&replay=2', '/arene'], ['-1', '/arene']]) {
+		const r = await fetch(`${s.url}auth/etwin?replay=${id}`, { redirect: 'manual' }), state = new URL(r.headers.get('location')).searchParams.get('state');
+		const back = await fetch(`${s.url}auth/etwin?state=${state}&code=Bob`, { headers: { cookie: r.headers.getSetCookie()[0].split(';')[0] }, redirect: 'manual' });
+		assert.equal(back.headers.get('location'), to, id);
+	}
+});
+
 test('un banni ne revient pas, SNAKE_ADMINS nomme les administrateurs', async () => {
 	const b = await s.player('Banni');
 	await db.exec('UPDATE players SET banned = TRUE WHERE id = $1', b.id);

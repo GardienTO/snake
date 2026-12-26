@@ -17,12 +17,12 @@ before(async () => {
 after(() => s.close());
 
 test('l\'administration est fermée aux autres joueurs', async () => {
-	for (const v of ['dashboard', 'players', 'player?id=1', 'games', 'moderation', 'log', 'settings']) {
+	for (const v of ['dashboard', 'players', 'player?id=1', 'games', 'moderation', 'comments', 'log', 'settings']) {
 		assert.equal(await status('api/admin/' + v, a), 403, v);
 		assert.equal(await status('api/admin/' + v), 403, v);
 		assert.equal(await status('api/admin/' + v, chief), 200, v);
 	}
-	for (const x of ['player', 'gift', 'score', 'message', 'settings']) assert.match((await act(x, { id: a.id, action: 'admin', yes: true }, a)).error, /Réservé/, x);
+	for (const x of ['player', 'gift', 'score', 'message', 'comment', 'settings']) assert.match((await act(x, { id: a.id, action: 'admin', yes: true }, a)).error, /Réservé/, x);
 	assert.equal(await status('admin', a), 404);
 	assert.equal((await profile(a.id)).admin, false);
 });

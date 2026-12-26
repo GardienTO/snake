@@ -17,15 +17,22 @@ const RULES = {
 		+ 'Restez courtois, pas de flood, et un sujet par question. Bon appétit :)',
 };
 
-const clean = (v, max, rows) => (typeof v === 'string' ? v : '').replace(/\r\n?/g, '\n')
+export const clean = (v, max, rows) => (typeof v === 'string' ? v : '').replace(/\r\n?/g, '\n')
 	.replace(rows ? /[\p{Cc}\p{Cs}\u202A-\u202E\u2066-\u2069]/gu : /[\p{C}\p{Zl}\p{Zp}]/gu, c => rows && c === '\n' ? c : ' ').trim().slice(0, max).trim();
 // Avec la liaison, un auteur peut n'avoir jamais joué ici
 const NAME_SQL = t => `COALESCE(j.pseudo, ${t}.author, 'Modération')`;
 const linked = x => LINKED && !!x?.etwin_id;
-const checkId = v => {
+export const checkId = v => {
 	if (!Number.isInteger(v) || v < 1 || v > 2 ** 31 - 1) throw new HttpError('Ce message n\'existe pas (ou plus).', 404);
 	return v;
 };
+
+// Joueurs cités par @pseudo
+export async function mentionsIn(q, texts) {
+	const names = [...new Set(texts.flatMap(t => [...t.matchAll(/@([\p{L}\p{N}_-]{2,20})/gu)].map(x => x[1].toLowerCase())))];
+	const l = names.length ? await q.all('SELECT id, pseudo FROM players WHERE LOWER(pseudo) = ANY($1::text[])', names) : [];
+	return Object.fromEntries(l.map(j => [j.pseudo.toLowerCase(), j]));
+}
 
 // Tout ce qui existait avant la première visite compte comme lu
 async function readBefore(me) {
@@ -78,8 +85,6 @@ async function thread(me, id, page) {
 		(SELECT COALESCE(MAX(score), 0) FROM games WHERE player = j.id AND state = 'done') AS record
 		FROM forum_posts m LEFT JOIN players j ON j.id = m.player WHERE m.thread = $1 ORDER BY m.created_at, m.id LIMIT ${PER_THREAD} OFFSET $2`, id, start);
 	if (me && l.length) await db.exec('INSERT INTO forum_reads (player, thread, last_id) VALUES ($1, $2, $3) ON CONFLICT (player, thread) DO UPDATE SET last_id = GREATEST(forum_reads.last_id, $3)', me.id, id, Math.max(...l.map(m => m.id)));
-	const names = [...new Set(l.flatMap(m => [...m.text.matchAll(/@([\p{L}\p{N}_-]{2,20})/gu)].map(x => x[1].toLowerCase())))];
-	const mentions = names.length ? await db.all('SELECT id, pseudo FROM players WHERE LOWER(pseudo) = ANY($1::text[])', names) : [];
 	return {
 		page, pages, thread: { id, title: s.title, sticky: s.sticky, closed: s.closed, url: linked(s) ? threadUrl(s.etwin_id) : null },
 		messages: l.map((m, i) => {
@@ -90,17 +95,17 @@ async function thread(me, id, page) {
 			const rights = linked(m) ? { editable: free && start + i === total - 1, deletable: false } : { editable: free || isAdmin(me), deletable: free || isAdmin(me) };
 			return { ...rest, avatar: avatarUrl(m.player, m.avatar), first: start + i === 0 && !linked(m), admin: author_admin, fresh: !!me && !mine && m.id > readId, ...rights };
 		}),
-		mentions: Object.fromEntries(mentions.map(m => [m.pseudo.toLowerCase(), m])),
+		mentions: await mentionsIn(db, l.map(m => m.text)),
 	};
 }
 
 function checkCanWrite(me) {
 	if (me.muted_until && new Date(me.muted_until) > new Date()) throw new HttpError(`La modération vous a retiré la parole jusqu'au ${dateTimeFr(me.muted_until)}.`, 403);
 }
-async function throttle(q, me) {
+export async function throttle(q, me, table = 'forum_posts') {
 	checkCanWrite(me);
 	await q.one('SELECT id FROM players WHERE id = $1 FOR UPDATE', me.id);
-	if (await q.val(`SELECT 1 FROM forum_posts WHERE player = $1 AND created_at > now() - $2 * interval '1 second' LIMIT 1`, me.id, settings.wait)) throw new HttpError('Patientez quelques secondes entre deux messages.', 429);
+	if (await q.val(`SELECT 1 FROM ${table} WHERE player = $1 AND created_at > now() - $2 * interval '1 second' LIMIT 1`, me.id, settings.wait)) throw new HttpError('Patientez quelques secondes entre deux messages.', 429);
 }
 const pending = new Set();
 // Un envoi à la fois par joueur, et par sujet à continuer
@@ -109,7 +114,7 @@ async function oneAtATime(keys, f) {
 	for (const c of keys) pending.add(c);
 	return f().finally(() => keys.forEach(c => pending.delete(c)));
 }
-const prepare = async (q, me, text) => draw(await keepFruits(q, me.id, text));
+export const prepare = async (q, me, text) => draw(await keepFruits(q, me.id, text));
 const write = async (q, thread, me, text) => q.val('INSERT INTO forum_posts (thread, player, text) VALUES ($1, $2, $3) RETURNING id', thread, me.id, await prepare(q, me, text));
 
 async function ownPost(q, me, id) {

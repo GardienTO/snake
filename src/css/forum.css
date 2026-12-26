@@ -115,6 +115,11 @@ a.buttongreen:hover, button.buttongreen:hover { background: url(../public/img/mu
 .forum .roll { display: inline-flex; align-items: center; gap: 4px; margin: 0 2px; padding: 0 6px 0 3px; height: 20px; vertical-align: middle; background: #0b376e; border-radius: 3px; color: #fff; font-size: 9pt; font-weight: bold; }
 .forum .share { margin: 10px 0 0; font-size: 8pt; text-align: center; }
 .forum .fpfoot { display: flex; gap: 12px; align-items: center; }
+/* commentaires sous un replay */
+#comments { margin-top: 18px; }
+#comments h2 { margin-bottom: 8px; border: 0; color: #2d89c5; }
+#comments .none, #comments .older { margin: 8px 0; text-align: center; }
+#comments .older a, #comments .none a { font-weight: bold; }
 @media (max-width: 900px) {
 	.forum ul.msg .separator { background: none; }
 	.forum ul.msg .header { float: none; width: auto; }

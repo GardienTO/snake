@@ -104,6 +104,16 @@ CREATE INDEX IF NOT EXISTS games_scores ON games (score DESC) WHERE state = 'don
 CREATE INDEX IF NOT EXISTS games_player ON games (player, ended_at DESC);
 CREATE INDEX IF NOT EXISTS games_ended ON games (ended_at) WHERE state = 'done';
 
+CREATE TABLE IF NOT EXISTS comments (
+	id SERIAL PRIMARY KEY,
+	game INTEGER NOT NULL REFERENCES games (id) ON DELETE CASCADE,
+	player INTEGER NOT NULL REFERENCES players (id) ON DELETE CASCADE,
+	text TEXT NOT NULL,
+	created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS comments_game ON comments (game, id);
+CREATE INDEX IF NOT EXISTS comments_player ON comments (player, id DESC);
+
 CREATE TABLE IF NOT EXISTS fruits (
 	player INTEGER NOT NULL REFERENCES players (id) ON DELETE CASCADE,
 	fruit SMALLINT NOT NULL,

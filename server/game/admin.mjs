@@ -6,6 +6,7 @@ import { db, transaction } from '../core/db.mjs';
 import { HttpError } from '../core/errors.mjs';
 import { addDays, day } from '../core/time.mjs';
 import { addCards, validCard } from './cards.mjs';
+import { COMMENTS } from './comments.mjs';
 import { FORUM } from './forum.mjs';
 import { LINKED } from './etforum.mjs';
 import { addTokens, avatarUrl, isAdmin, setAvatar } from './players.mjs';
@@ -106,6 +107,15 @@ async function moderation({ p }) {
 	};
 }
 
+async function comments({ p }) {
+	const page = pageOf(p), total = await db.val('SELECT COUNT(*)::int FROM comments');
+	return {
+		total, page, pages: Math.max(1, Math.ceil(total / PER_PAGE)),
+		comments: await db.all(`SELECT c.id, c.game, c.text, c.created_at, c.player, j.pseudo, a.pseudo AS author, g.score FROM comments c JOIN players j ON j.id = c.player
+			JOIN games g ON g.id = c.game JOIN players a ON a.id = g.player ORDER BY c.id DESC LIMIT ${PER_PAGE} OFFSET $1`, (page - 1) * PER_PAGE),
+	};
+}
+
 async function log({ p }) {
 	const page = pageOf(p), total = await db.val('SELECT COUNT(*)::int FROM admin_log');
 	return {
@@ -114,7 +124,7 @@ async function log({ p }) {
 	};
 }
 
-export const VIEWS = { dashboard, players, player, games, moderation, log, settings: async () => settings };
+export const VIEWS = { dashboard, players, player, games, moderation, comments, log, settings: async () => settings };
 
 // Actions sur un joueur : (q, player, request, me) -> phrase du journal
 
@@ -242,6 +252,13 @@ export const ADMIN = {
 		if (!m) throw new HttpError('Ce message n\'existe plus.', 404);
 		await FORUM.erase(me, { id });
 		await note(db, me, `a effacé un message du forum : « ${m.text.replace(/\s+/g, ' ').slice(0, 120)} »`, m);
+		return { ok: true };
+	},
+	async comment(me, { id }) {
+		const c = Number.isInteger(id) && await db.one('SELECT c.text, j.id, j.pseudo FROM comments c JOIN players j ON j.id = c.player WHERE c.id = $1', id);
+		if (!c) throw new HttpError('Ce commentaire n\'existe plus.', 404);
+		await COMMENTS.erase(me, { id });
+		await note(db, me, `a effacé un commentaire de replay : « ${c.text.replace(/\s+/g, ' ').slice(0, 120)} »`, c);
 		return { ok: true };
 	},
 	async settings(me, d) {

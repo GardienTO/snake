@@ -215,6 +215,18 @@ async function games() {
 }
 
 async function moderation() {
+	const replays = create('div');
+	const loadReplays = async (page = 1) => {
+		const d = await read('comments', { p: page });
+		const again = () => loadReplays(d.page);
+		replays.replaceChildren(block('Derniers commentaires des replays', table(['Date', 'Joueur', 'Commentaire', ''], d.comments.map(c => row(when(c.created_at), playerLink(c.player, c.pseudo, again),
+			create('div', { className: 'forumtext' }, create('a', { href: 'replay?id=' + c.game, textContent: `Partie de ${c.author}, ${num(c.score)} points` }), create('p', { textContent: c.text })),
+			button('Effacer', async () => {
+				if (!confirm(`Effacer ce commentaire de ${c.pseudo} ?`)) return;
+				await act('comment', { id: c.id });
+				await again();
+			}, null, 'danger'))), 'Aucun commentaire.'), pagination(d, p => loadReplays(p).catch(failed))));
+	};
 	const content = create('div');
 	const load = async (page = 1) => {
 		const d = await read('moderation', { p: page });
@@ -229,8 +241,8 @@ async function moderation() {
 					await load(d.page);
 				}, null, 'danger'))), 'Aucun message.'), pagination(d, p => load(p).catch(failed))));
 	};
-	await load();
-	return [content];
+	await Promise.all([load(), loadReplays()]);
+	return [content, replays];
 }
 
 async function gifts() {

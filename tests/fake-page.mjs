@@ -6,7 +6,7 @@ let images = 0, colors = 0;
 
 class FakeNode {
 	constructor(tag) {
-		Object.assign(this, { tagName: tag.toUpperCase(), children: [], style: {}, dataset: {}, listeners: {} });
+		Object.assign(this, { tagName: tag.toUpperCase(), children: [], style: { setProperty() { } }, dataset: {}, listeners: {} });
 	}
 	append(...l) { this.children.push(...l); }
 	prepend(...l) { this.children.unshift(...l); }

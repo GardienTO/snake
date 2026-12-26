@@ -9,6 +9,7 @@ import { ADMIN, VIEWS } from '../game/admin.mjs';
 import { buy, collectionPage } from '../game/shop.mjs';
 import { sell } from '../game/bazar.mjs';
 import { playerPage } from '../game/profile.mjs';
+import { COMMENTS, commentsOf } from '../game/comments.mjs';
 import { FORUM, forumPage } from '../game/forum.mjs';
 import { avatarImage, claimBonus, isAdmin, setAvatar, tokensPage } from '../game/players.mjs';
 import { arenaPage, finish, fruitsPage, replayPage, start } from '../game/games.mjs';
@@ -76,7 +77,11 @@ export function apiRoutes() {
 		const { name } = req.params;
 		const me = req.player;
 		const out = { base: BASE, me: me && { id: me.id, pseudo: me.pseudo }, now: Date.now() };
-		if (name === 'replay') out.data = await replayPage(toInt(req.query.id));
+		if (name === 'replay') {
+			const id = toInt(req.query.id);
+			out.data = await replayPage(id);
+			out.comments = await commentsOf(me, id);
+		}
 		else if (name === 'joueur') out.data = await playerPage(me, toInt(req.query.id));
 		else if (name === 'forum') out.data = await forumPage(me, { t: req.query.t === undefined ? undefined : toInt(req.query.t), p: toInt(req.query.p) });
 		else if (Object.hasOwn(PAGES, name)) out.data = me ? await PAGES[name](me.id, req.query) : null;
@@ -102,6 +107,10 @@ export function apiRoutes() {
 	});
 	for (const [name, f] of Object.entries(FORUM)) r.post('/api/forum/' + name, async (req, res) => {
 		needPlayer(req);
+		res.json(await f(req.player, req.body ?? {}));
+	});
+	for (const [name, f] of Object.entries(COMMENTS)) r.post('/api/comment/' + name, async (req, res) => {
+		if (name !== 'list') needPlayer(req);
 		res.json(await f(req.player, req.body ?? {}));
 	});
 	r.post('/api/friend', async (req, res) => {

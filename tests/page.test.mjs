@@ -56,6 +56,24 @@ test('page d\'un joueur', { skip }, async () => {
 	assert.match(r.text, /On gagne l'image d'un fruit quand on l'a mangé 500 fois, toutes parties confondues/);
 	assert.equal(r.text.split('Images de fruits').at(-1).split('?').length - 1, 299, 'une silhouette par fruit inconnu');
 });
+test('commentaires sous un replay', { skip }, async () => {
+	const c = await s.player('spectateur'), hand = [CardType.WINDMILL_SMALL, CardType.SALT], { rec, report } = await bot(78, hand);
+	const id = await db.val('INSERT INTO games (player, seed, hand, version, state, score, rec, ended_at) VALUES ($1, 78, $2, 2, \'done\', $3, $4, now()) RETURNING id', c.id, JSON.stringify(hand), report.score, rec);
+	await db.exec('INSERT INTO comments (game, player, text) SELECT $1, $2, \'**avis** \' || i || \' :)\' FROM generate_series(1, 23) i', id, c.id);
+	const [member, guest] = await Promise.all([c.cookie, ''].map(cookie => open('replay', cookie, '?id=' + id)));
+	for (const r of [member, guest]) {
+		assert.deepEqual(r.errors, []);
+		assert.ok(r.colors > 8);
+		assert.match(r.text, /Commentaires\s+\(23\)/);
+		assert.match(r.text, /Voir les 3 commentaires précédents/);
+		assert.match(r.text, /avis\s+23/);
+	}
+	assert.match(member.text, /effacer[\s\S]*Votre commentaire/);
+	assert.match(guest.text, /Connectez-vous\s+pour commenter/);
+	assert.doesNotMatch(guest.text, /effacer|Votre commentaire/);
+	const none = await open('replay', c.cookie, '?id=999999');
+	assert.doesNotMatch(none.text, /Commentaires/);
+});
 test('partie jamais reçue par le serveur : renvoyée à la page suivante', { skip }, async () => {
 	const c = await s.player('coupure'), hand = [CardType.WINDMILL_SMALL, CardType.SALT];
 	const key = 'snake:unsent:' + c.id, lost = { _id: 999999, _score: 5, _record: '' };

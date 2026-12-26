@@ -37,8 +37,9 @@ async function accountPlayer({ id, name }) {
 
 async function login(req, res) {
 	const state = crypto.randomBytes(16).toString('hex');
-	// Demandée depuis le forum, la connexion y ramène
-	const thread = Number(req.query.forum), to = req.query.forum === undefined ? 'arene' : thread > 0 && Number.isInteger(thread) ? 'forum?t=' + thread : 'forum';
+	// Demandée depuis le forum ou un replay, la connexion y ramène
+	const isId = v => /^[1-9]\d{0,8}$/.test(v), { forum: thread, replay } = req.query;
+	const to = isId(replay) ? 'replay?id=' + replay : thread === undefined ? 'arene' : isId(thread) ? 'forum?t=' + thread : 'forum';
 	await createSession(req, res, { data: { state, to } });
 	res.redirect(`${uri}oauth/authorize?` + new URLSearchParams({ response_type: 'code', client_id: client, redirect_uri: callback, scope: forum ? 'base forum:write' : 'base', state }));
 }

@@ -260,6 +260,56 @@ test('forum : on ne montre que les fruits mangés 500 fois', async () => {
 	assert.equal((await read()).text, '{fruit=12}'.repeat(30));
 });
 
+test('commentaires sous un replay', async () => {
+	const a = await s.player('commentateur'), b = await s.player('lecteur'), chief = await s.player('gardien');
+	await db.exec('UPDATE players SET admin = TRUE WHERE id = $1', chief.id);
+	const newGame = state => db.val('INSERT INTO games (player, seed, hand, state, score, ended_at, rec) VALUES ($1, 1, \'[5]\', $2, 10, now(), \'\') RETURNING id', a.id, state);
+	const game = await newGame('done'), refused = await newGame('refused');
+	const calm = () => db.exec('UPDATE comments SET created_at = created_at - interval \'1 minute\'');
+	const read = async j => (await (await fetch(`${s.url}api/page/replay?id=${game}`, { headers: j ? { cookie: j.cookie } : {} })).json()).comments;
+	const add = (j, text, id = game) => j.post('api/comment/add', { game: id, text });
+	assert.deepEqual(await read(), { older: 0, comments: [], mentions: {} });
+
+	const r = await add(a, '  Bien joué @Lecteur <b>\u202E {fruit=1} ' + 'x'.repeat(2000));
+	assert.equal(r.comments[0].text.length, 1000 - '{fruit=1}'.length);
+	assert.deepEqual(r.mentions, { lecteur: { id: b.id, pseudo: 'lecteur' } });
+	assert.match((await add(a, 'encore')).error, /Patientez/);
+	for (const [text, id, e] of [['  ', game, /vide/], [{}, game, /vide/], ['x', refused, /n'existe pas/], ['x', 'a', /n'existe pas/], ['{fruit=1}', game, /500 fois/]]) assert.match((await add(b, text, id)).error, e);
+	assert.ok((await add(b, 'Merci {d6}')).comments[0].text.startsWith('Merci {d6='));
+	assert.deepEqual((await read()).comments.map(c => [c.pseudo, c.deletable]), [['commentateur', false], ['lecteur', false]], 'sans compte');
+	assert.deepEqual((await read(a)).comments.map(c => c.deletable), [true, false]);
+	assert.deepEqual((await read(b)).comments.map(c => c.deletable), [false, false], 'un tirage reste');
+	assert.deepEqual((await read(chief)).comments.map(c => c.deletable), [true, true]);
+
+	const [first, roll] = (await read()).comments.map(c => c.id);
+	assert.match((await b.post('api/comment/erase', { id: first })).error, /ne pouvez pas/);
+	assert.match((await b.post('api/comment/erase', { id: roll })).error, /tirage/);
+	assert.deepEqual(await a.post('api/comment/erase', { id: first }), { ok: true });
+	assert.match((await a.post('api/comment/erase', { id: first })).error, /plus/);
+	const { comments } = await (await fetch(s.url + 'api/admin/comments', { headers: { cookie: chief.cookie } })).json();
+	assert.deepEqual(comments.map(c => [c.id, c.game, c.pseudo, c.author, c.score]), [[roll, game, 'lecteur', 'commentateur', 10]]);
+	assert.ok((await b.post('api/admin/comment', { id: roll })).error);
+	assert.deepEqual(await chief.post('api/admin/comment', { id: roll }), { ok: true });
+
+	await db.exec('INSERT INTO comments (game, player, text) SELECT $1, $2, i::text FROM generate_series(1, 45) i', game, a.id);
+	let l = await read();
+	const seen = [];
+	for (const older of [25, 5, 0]) {
+		assert.equal(l.older, older);
+		seen.unshift(...l.comments.map(c => +c.text));
+		l = await b.post('api/comment/list', { game, before: l.comments[0].id });
+	}
+	assert.deepEqual(seen, Array.from({ length: 45 }, (_, i) => i + 1));
+	await calm();
+	await db.exec('UPDATE players SET muted_until = now() + interval \'1 hour\' WHERE id = $1', b.id);
+	assert.match((await add(b, 'chut')).error, /retiré la parole/);
+	const guest = (action, body) => fetch(s.url + 'api/comment/' + action, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Snake': '1' }, body: JSON.stringify(body) });
+	assert.equal((await guest('add', { game, text: 'x' })).status, 401);
+	assert.equal((await (await guest('list', { game })).json()).comments.length, 20);
+	await db.exec('DELETE FROM games WHERE id = ANY($1::int[])', [game, refused]);
+	assert.equal(await db.val('SELECT COUNT(*)::int FROM comments'), 0);
+});
+
 test('stats de l\'ancien Snake de Twinoid', async () => {
 	const [a, b, c, d] = [await s.player('ancien'), await s.player('nouveau'), await s.player('absent'), await s.player('panne')];
 	const profile = async j => (await (await fetch(`${s.url}api/page/joueur?id=${j.id}`)).json()).data.twinoid;
