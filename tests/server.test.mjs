@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import WebSocket from 'ws';
-import { bot, db, fake, launchServer, linkTwinoid } from './helpers.mjs';
+import { bot, db, fake, launchServer, linkTwinoid, migrate } from './helpers.mjs';
 import { CardType } from '../src/js/common/CardType.js';
 import { Data } from '../src/js/common/Data.js';
 import { nextFrame } from '../src/js/flash/index.js';
@@ -260,20 +260,24 @@ test('forum : on ne montre que les fruits mangés 500 fois', async () => {
 	assert.equal((await read()).text, '{fruit=12}'.repeat(30));
 });
 
-test('main favorite', async () => {
+test('mains favorites', async () => {
 	const a = await s.player('fidele'), b = await s.player('indecis');
-	const keep = _cards => a.post('arene/favorite', { _cards });
-	const kept = async j => (await j.page('arene'))._favorite;
-	const hand = [CardType.TRAINING];
-	assert.equal(await kept(a), null);
-	assert.deepEqual(await keep(hand), { ok: true });
-	assert.deepEqual(await kept(a), hand);
-	assert.equal(await kept(b), null);
-	for (const bad of [undefined, 'x', [], [999], [CardType.SALT], Array(7).fill(CardType.SALT), [CardType.TRAINING, CardType.SALT]]) assert.match((await keep(bad)).error, /ne peut pas/);
-	assert.deepEqual(await kept(a), hand);
-	assert.deepEqual(await keep(null), { ok: true });
-	assert.equal(await kept(a), null);
-	assert.equal((await fetch(s.url + 'arene/favorite', { method: 'POST', headers: { 'X-Snake': '1' } })).status, 401);
+	const keep = _hands => a.post('arene/favorites', { _hands });
+	const kept = async j => (await j.page('arene'))._favorites;
+	const hand = [CardType.TRAINING], hands = [hand, [6, 0, 4, 1]];
+	assert.deepEqual(await kept(a), []);
+	assert.deepEqual(await keep(hands), { ok: true });
+	assert.deepEqual(await kept(a), hands);
+	assert.deepEqual(await kept(b), []);
+	for (const bad of [undefined, null, 'x', hand, [hand, null], [[]], [[999]], [[CardType.SALT]], [Array(7).fill(CardType.SALT)], Array(6).fill(hand)]) assert.match((await keep(bad)).error, /ne peuvent pas/);
+	assert.deepEqual(await kept(a), hands);
+	assert.deepEqual(await keep([]), { ok: true });
+	assert.deepEqual(await kept(a), []);
+	// La main unique d'avant devient la première
+	await db.exec('UPDATE players SET favorite = $2 WHERE id = $1', a.id, JSON.stringify(hands[1]));
+	for (let i = 0; i < 2; i++) await migrate();
+	assert.deepEqual(await kept(a), [hands[1]]);
+	assert.equal((await fetch(s.url + 'arene/favorites', { method: 'POST', headers: { 'X-Snake': '1' } })).status, 401);
 });
 
 test('commentaires sous un replay', async () => {

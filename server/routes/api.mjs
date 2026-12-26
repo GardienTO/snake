@@ -12,7 +12,7 @@ import { playerPage } from '../game/profile.mjs';
 import { COMMENTS, commentsOf } from '../game/comments.mjs';
 import { FORUM, forumPage } from '../game/forum.mjs';
 import { avatarImage, claimBonus, isAdmin, setAvatar, tokensPage } from '../game/players.mjs';
-import { arenaPage, finish, fruitsPage, replayPage, saveFavorite, start } from '../game/games.mjs';
+import { arenaPage, finish, fruitsPage, replayPage, saveFavorites, start } from '../game/games.mjs';
 import { receive } from '../game/live.mjs';
 import { questsPage } from '../game/quests.mjs';
 import { settings } from '../game/settings.mjs';
@@ -30,7 +30,7 @@ const PAGES = {
 	jetons: (j, q) => tokensPage(j, toInt(q.p)),
 };
 const ACTIONS = {
-	'arene/start': start, 'arene/live': receive, 'arene/end': finish, 'arene/favorite': saveFavorite,
+	'arene/start': start, 'arene/live': receive, 'arene/end': finish, 'arene/favorites': saveFavorites,
 	'tournoi/start': startTournament, 'tournoi/live': receive, 'tournoi/end': finish,
 	buyCard: buy, sellCard: sell,
 	selScore: (j, d) => ranking(j, d?._s),

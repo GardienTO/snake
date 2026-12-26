@@ -22,10 +22,12 @@ export class Lang extends Obj
 	static BROWSER_HAND_LIMIT = "Vous ne pouvez jouer que %0 cartes";
 	static BROWSER_TRAINING = "La carte Essai se joue seule : retirez-la pour choisir d'autres cartes.";
 	static BROWSER_MULTI_LIMIT = "Vous ne pouvez jouer qu'un seul exemplaire de cette carte.";
-	static FAVORITE = "main favorite";
-	static FAVORITE_KEEP = "Garder cette main en favorite.";
-	static FAVORITE_FORGET = "Votre main favorite. Cliquez pour l'oublier.";
-	static FAVORITE_MISSING = "Pas disponible aujourd'hui : ";
+	static FAVORITES = "mains favorites";
+	static FAVORITES_KEEP = "Garder cette main dans vos favorites.";
+	static FAVORITES_FORGET = "Une de vos mains favorites. Cliquez pour l'oublier.";
+	static FAVORITES_FULL = "Vous avez déjà %0 mains favorites : oubliez-en une d'abord.";
+	static FAVORITES_MISSING = "Pas disponible aujourd'hui : ";
+	static FAVORITES_LOST = "Vous n'avez plus : %0. Cliquez pour oublier cette main.";
 	static BROWSER_MIDNIGHT = "Cette carte sera de nouveau utilisable à minuit.";
 	static BUY_CARD = "acheter une carte";
 	static BUY = "acheter";

@@ -26,6 +26,7 @@ export class Data extends Obj {
 	static DRAFT_PRIZES = [200, 100, 50];
 
 	static MOJO_PLAY = 6;
+	static FAVORITES_MAX = 5;
 	static START_CARDS = [CardType.TRAINING, CardType.MAGNET, CardType.CRYSTAL_BALL, CardType.WINDMILL_SMALL, CardType.POTION_BLUE, CardType.SCISSOR, CardType.HOURGLASS, CardType.SALT];
 	 static QUEST_CARDS = [CardType.FEATHER, CardType.TONGUE, CardType.TRONCONNEUSE, CardType.LOUD_SPEAKER, CardType.RAINBOW, CardType.KAZOO];
 

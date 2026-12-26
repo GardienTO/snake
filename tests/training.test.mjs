@@ -8,7 +8,7 @@ import { preview } from './preview.mjs';
 test('la carte Essai remplace la main et bloque les autres cartes', async () => {
 	loadImages();
 	const types = [CardType.TRAINING, CardType.MAGNET, CardType.SCISSOR, CardType.HOURGLASS, CardType.SALT, CardType.POTION_BLUE];
-	await preview('arene', { mode: 'browser', dom: '', data: { _cards: types.map(_type => ({ _type, _available: true })), _plays: 20, _age: null, _draft: null } });
+	await preview('arene', { mode: 'browser', dom: '', data: { _cards: types.map(_type => ({ _type, _available: true })), _plays: 20, _age: null, _draft: null, _favorites: [] } });
 	const { Browser } = await import('../src/js/arene/Browser.js');
 	const b = Browser.me;
 	const slot = t => b.nav.slots.find(s => s.card.type === t);

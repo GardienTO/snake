@@ -19,13 +19,13 @@ export async function arenaPage(player) {
 	return {
 		_cards: await availableHand(db, player),
 		_plays: await db.val('SELECT COUNT(*)::int FROM games WHERE player = $1', player),
-		_favorite: await db.val('SELECT favorite FROM players WHERE id = $1', player),
+		_favorites: await db.val('SELECT favorite FROM players WHERE id = $1', player) ?? [],
 		_age: null, _draft: null, _me: await profile(db, player),
 	};
 }
-export async function saveFavorite(player, { _cards: cards }) {
-	if (cards !== null && checkHand(cards)) throw new HttpError('Cette main ne peut pas être jouée.');
-	await db.exec('UPDATE players SET favorite = $2 WHERE id = $1', player, cards && JSON.stringify(cards));
+export async function saveFavorites(player, { _hands: hands }) {
+	if (!Array.isArray(hands) || hands.length > Data.FAVORITES_MAX || hands.some(h => checkHand(h))) throw new HttpError('Ces mains ne peuvent pas être gardées.');
+	await db.exec('UPDATE players SET favorite = $2 WHERE id = $1', player, JSON.stringify(hands));
 	return { ok: true };
 }
 

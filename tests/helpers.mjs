@@ -19,7 +19,7 @@ export const serverEnv = {
 Object.assign(process.env, serverEnv);
 const { db, closeDb, migrate, openDb } = await import('../server/core/db.mjs');
 const { startServer } = await import('../server/server.mjs');
-export { db };
+export { db, migrate };
 
 // PostgreSQL en mémoire, avec les méthodes d'un pool de « pg » ; une seule connexion, chacun son tour
 async function memoryDb() {
