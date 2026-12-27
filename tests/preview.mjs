@@ -34,5 +34,5 @@ export async function preview(screen, data, { images = 40, clicks = [], replies 
 	}
 	const b = new BitmapData(w >> 1, h >> 1, false, 0xFFFFFF);
 	b.draw(Lib.current, { a: 0.5, b: 0, c: 0, d: 0.5, tx: 0, ty: 0 });
-	return { calls, Main };
+	return { calls, Main, image: Buffer.from(b.px) };
 }

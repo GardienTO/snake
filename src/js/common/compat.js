@@ -1,5 +1,7 @@
 // Ce que Haxe fournissait et que le code traduit utilise encore
 
+import { onReset } from '../flash/system.js';
+
 // Les constructeurs Haxe deviennent construct(), pour pouvoir écrire des champs avant super
 export class Obj {
 	constructor(...a) {
@@ -34,19 +36,34 @@ export function remove(a, x) {
 	return true;
 }
 
+const TIMERS = new Set();
+onReset(() => {
+	for (const id of TIMERS) clearInterval(id);
+	TIMERS.clear();
+});
+
 export class Timer {
 	constructor(ms) {
 		this.id = setInterval(() => this.run(), ms);
 		this.id.unref?.();
+		TIMERS.add(this.id);
 	}
 	run() { }
 	stop() {
 		clearInterval(this.id);
+		TIMERS.delete(this.id);
 	}
 	static delay(f, ms) {
-		const id = setTimeout(f, ms);
+		const id = setTimeout(() => {
+			TIMERS.delete(id);
+			f();
+		}, ms);
 		id.unref?.();
-		return { stop: () => clearTimeout(id) };
+		TIMERS.add(id);
+		return { stop: () => {
+			clearTimeout(id);
+			TIMERS.delete(id);
+		} };
 	}
 }
 

@@ -50,6 +50,7 @@ globalThis.localStorage = { getItem: k => memory[k] ?? null, setItem(k, v) { mem
 globalThis.ImageData = class { constructor(data, width, height) { Object.assign(this, { data, width, height }); } };
 globalThis.Image = class { decode() { return Promise.reject(new Error('pas d\'image ici')); } };
 globalThis.addEventListener ??= () => { };
+globalThis.history = {};
 globalThis.requestAnimationFrame = f => setTimeout(() => f(performance.now()), 16);
 const actual = globalThis.fetch;
 globalThis.fetch = (u, o = {}) => actual(new URL(u, String(u).startsWith('file:') ? undefined : location.href), { ...o, headers: { ...o.headers, cookie } });

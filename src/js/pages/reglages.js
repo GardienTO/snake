@@ -1,4 +1,5 @@
 import { $, create } from './common.js';
+import { leaving } from './nav.js';
 import { readOptions, saveOptions } from './options.js';
 
 const KEYS = [65, 90, 69, 82, 84, 89];
@@ -54,7 +55,7 @@ function keys() {
 		help.textContent = '';
 		wait = -1;
 		display();
-	});
+	}, { signal: leaving() });
 	display();
 	return create('li', {}, create('div', {}, 'Touches des cartes', note('de la 1re à la 6e carte à déclencher'), zone, help));
 }

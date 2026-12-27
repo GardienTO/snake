@@ -1,4 +1,5 @@
 import { $, create, load, loginLink, message } from './common.js';
+import { go, landAt, refresh } from './nav.js';
 import { esc, when } from './text.js';
 import { action, editor, html, link, player, postItem, revealSpoilers, tryPost } from './posts.js';
 
@@ -38,7 +39,7 @@ function pager(p, n, url) {
 function threadList(d) {
 	const fresh = d.threads.some(s => s.fresh);
 	root.append(header(), menu(
-		fresh && { left: green('Tout est lu', '#', async () => await tryPost('forum/read-all') && location.reload()) },
+		fresh && { left: green('Tout est lu', '#', async () => await tryPost('forum/read-all') && refresh()) },
 		invitation(d) ?? quill(green('Nouveau sujet', 'forum?nouveau'))));
 	const nav = () => pager(d.page, d.pages, p => 'forum?p=' + p) ?? '';
 	const body = create('tbody');
@@ -50,7 +51,7 @@ function threadList(d) {
 			create('td', { className: 'user' }, player(s)),
 			create('td', { className: 'date', textContent: s.last_post_at ? `${s.last_pseudo}, ${when(s.last_post_at)}` : '' }));
 		tr.onclick = e => {
-			if (!e.target.closest('a')) location.href = url;
+			if (!e.target.closest('a')) go(url);
 		};
 		body.append(tr);
 	}
@@ -66,7 +67,7 @@ const actionsOf = (m, d) => content => {
 		const last = [...content.childNodes];
 		const ed = editor({
 			mentions: d.mentions, title: m.first ? d.thread.title : null, text: m.text, button: 'Enregistrer',
-			send: async c => await tryPost('forum/edit', { id: m.id, ...c }) && (location.reload(), true),
+			send: async c => await tryPost('forum/edit', { id: m.id, ...c }) && (refresh(), true),
 			cancel: () => content.replaceChildren(...last),
 		});
 		content.replaceChildren(ed);
@@ -74,7 +75,7 @@ const actionsOf = (m, d) => content => {
 	});
 	const erase = action('effacer', async () => {
 		const r = confirm('Effacer ce message ?') && await tryPost('forum/erase', { id: m.id });
-		if (r) r.rest ? location.reload() : location.href = 'forum';
+		if (r) r.rest ? refresh() : go('forum');
 	});
 	return m.deletable ? [change, erase] : [change];
 };
@@ -83,7 +84,7 @@ function threadPage(d) {
 	const s = d.thread;
 	document.title = s.title + ' - Forum de Snake';
 	const url = p => `forum?t=${s.id}&p=${p}`;
-	const toggle = (what, yes) => green(yes ? (what === 'close' ? 'Fermer' : 'Épingler') : what === 'close' ? 'Rouvrir' : 'Détacher', '#', async () => await tryPost('forum/' + what, { id: s.id, yes }) && location.reload());
+	const toggle = (what, yes) => green(yes ? (what === 'close' ? 'Fermer' : 'Épingler') : what === 'close' ? 'Rouvrir' : 'Détacher', '#', async () => await tryPost('forum/' + what, { id: s.id, yes }) && refresh());
 	const invite = s.id > 0 && invitation(d, s.id);
 	const canReply = d.member && !invite && s.id > 0 && (!s.closed || d.admin && !d.section);
 	const moderator = d.admin && s.id > 0;
@@ -94,8 +95,8 @@ function threadPage(d) {
 			const r = await tryPost('forum/reply', { id: s.id, text: c.text });
 			if (!r) return false;
 			// Même adresse : il faut recharger pour voir le message
-			if (r.page === d.page && Number(q.get('p')) === r.page) location.reload();
-			else location.href = url(r.page);
+			if (r.page === d.page && Number(q.get('p')) === r.page) refresh();
+			else go(url(r.page));
 			return true;
 		},
 	});
@@ -114,7 +115,7 @@ function threadPage(d) {
 			replyForm.scrollIntoView({ block: 'center' });
 			replyForm.zone.focus();
 		})) : invite), nav(), ul, nav(), replyForm || '', shared(s.url));
-	if (location.hash) $(`[id="${CSS.escape(location.hash.slice(1))}"]`)?.scrollIntoView();
+	if (location.hash) landAt(() => $(`[id="${CSS.escape(location.hash.slice(1))}"]`)?.scrollIntoView());
 }
 
 function newThread(p) {
@@ -123,10 +124,10 @@ function newThread(p) {
 	const invite = invitation(p.data);
 	if (invite) return root.append(create('p', {}, invite));
 	root.append(editor({
-		name: 'Message', title: '', cancel: () => location.href = 'forum',
+		name: 'Message', title: '', cancel: () => go('forum'),
 		send: async c => {
 			const r = await tryPost('forum/thread', c);
-			if (r) location.href = 'forum?t=' + r.id;
+			if (r) go('forum?t=' + r.id);
 			return !!r;
 		},
 	}));

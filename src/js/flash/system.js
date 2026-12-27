@@ -52,6 +52,11 @@ export const listener = Base => class extends Base {
 	}
 };
 
+// Écran quitté : le suivant part d'une scène vide
+const RESETS = [() => PER_FRAME.clear(), () => host.photos = []];
+export const onReset = f => RESETS.push(f);
+export const reset = () => RESETS.forEach(f => f());
+
 export const nextFrame = () => {
 	for (const o of [...PER_FRAME]) o.dispatchEvent({ type: Event.ENTER_FRAME, target: o });
 };

@@ -11,7 +11,7 @@ function old(l) {
 			create('td', { textContent: num(x.eaten) + ' fruits mangés' }), create('td', {}, create('b', { textContent: num(x.points) + ' points' }))))));
 }
 
-screen({
+await screen({
 	width: 880, height: 420, images: SCORE, module: () => import('../score/Main.js'),
 	prepare: p => {
 		const { _olds, ...data } = p.data;

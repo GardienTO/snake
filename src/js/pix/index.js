@@ -1,4 +1,4 @@
-import { Bitmap, BitmapData, BlendMode, ColorMatrixFilter, ColorTransform, Matrix, Point, Rectangle, Sprite, between, host, track } from '../flash/index.js';
+import { Bitmap, BitmapData, BlendMode, ColorMatrixFilter, ColorTransform, Matrix, Point, Rectangle, Sprite, between, host, onReset, track } from '../flash/index.js';
 import { Obj, int, random, remove } from '../common/compat.js';
 import { Col, Num } from '../mt/Lib.js';
 
@@ -434,3 +434,8 @@ export class Screen extends Bitmap {
 		if (this.parent != null) this.parent.removeChild(this);
 	}
 }
+
+onReset(() => {
+	PixSprite.all.length = 0;
+	Screen.me = null;
+});

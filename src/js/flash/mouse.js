@@ -1,7 +1,7 @@
 import { Bitmap, Lib, Shape, Sprite } from './display.js';
 import { TextField } from './text.js';
 import { Point } from './geom.js';
-import { MouseEvent } from './system.js';
+import { MouseEvent, onReset } from './system.js';
 
 // Événements de souris : la scène d'abord, puis l'objet visé et ses parents
 
@@ -28,6 +28,7 @@ const lineage = o => {
 };
 
 let hovered = [];
+onReset(() => hovered = []);
 
 export function mouse(type) {
 	const scene = Lib.current.stage;

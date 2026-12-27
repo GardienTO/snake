@@ -3,7 +3,7 @@ import { ColorTransform, Matrix, Point, Rectangle } from './geom.js';
 import { BitmapData, blit, samePixels } from './pixels.js';
 import { applyFilterTo, filterKey, margin } from './filters.js';
 import { Graphics } from './graphics.js';
-import { Event, IOErrorEvent, MouseEvent, StageFlash, host, listener } from './system.js';
+import { Event, IOErrorEvent, MouseEvent, StageFlash, host, listener, onReset } from './system.js';
 
 // Flash range les positions au vingtième de pixel
 const twips = v => Math.trunc(v * 20) / 20 || 0;
@@ -352,3 +352,9 @@ export const Lib = {
 	},
 };
 Object.defineProperty(Lib.current, 'stage', { value: new StageFlash(800, 420) });
+onReset(() => {
+	const { current } = Lib;
+	for (const o of [...current.children]) current.removeChild(o);
+	current.listeners = new Map();
+	current.stage.listeners = new Map();
+});

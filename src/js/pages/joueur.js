@@ -1,4 +1,5 @@
 import { $, card, create, load, message, post } from './common.js';
+import { refresh } from './nav.js';
 import { fruitImage, num } from './text.js';
 import { rewardsBlock } from './rewards.js';
 import { twinoidBadge } from './twinoid.js';
@@ -14,7 +15,7 @@ const images = j => j.fruits.filter(x => x.n >= threshold).length;
 
 const date = d => new Date(d).toLocaleDateString('fr-FR');
 const title = (text, count) => create('h2', {}, text, count ? create('small', { textContent: `(${count})` }) : null);
-const reload = f => f.then(() => location.reload(), e => alert(e.message));
+const reload = f => f.then(refresh, e => alert(e.message));
 
 async function sendAvatar(file) {
 	// Pas d'adresse blob: ici, la politique de sécurité du site la refuse aux images

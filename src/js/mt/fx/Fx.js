@@ -1,5 +1,6 @@
 import { Maths } from '../../common/maths.js';
 import { Obj, fields } from '../../common/compat.js';
+import { onReset } from '../../flash/system.js';
 
 export class MtFx extends Obj {
 	static {
@@ -50,3 +51,5 @@ export class MtFx extends Obj {
 		this.curve = (n) => 1 - old(n);
 	}
 }
+
+onReset(() => MtFx.DEFAULT_MANAGER = null);

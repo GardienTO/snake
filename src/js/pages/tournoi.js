@@ -3,7 +3,7 @@ import { ARENA } from './images.js';
 import { Data } from '../common/Data.js';
 
 addEventListener('snake:_title', e => document.title = e.detail[0] + ' - Snake');
-screen({
+await screen({
 	width: 800, height: 420, images: ARENA, module: () => import('../arene/Main.js'),
 	prepare: p => {
 		const r = p.data._rules;

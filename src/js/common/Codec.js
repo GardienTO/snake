@@ -1,5 +1,9 @@
 // Échanges avec le serveur : JSON en POST, et WebSocket pour le tournoi
-import { host } from '../flash/system.js';
+import { host, onReset } from '../flash/system.js';
+
+// Réponse attendue par un écran déjà quitté : ignorée
+let screens = 0;
+onReset(() => screens++);
 
 export const Codec = {
 	displayError(e) {
@@ -22,15 +26,21 @@ export const Codec = {
 		if (rep?._rewards) host.call('_rewards', rep._rewards);
 		return rep;
 	},
-	async load(url, data, run) {
+	// Dernière demande d'un écran, pour savoir quand son contenu est là
+	waiting: null,
+	load(url, data, run) {
+		return Codec.waiting = Codec.receive(url, data, run);
+	},
+	async receive(url, data, run) {
+		const mine = screens;
 		let rep;
 		try {
 			rep = await Codec.post(url, data);
 		} catch (e) {
-			Codec.displayError(e);
+			if (mine === screens) Codec.displayError(e);
 			return;
 		}
-		run(rep);
+		if (mine === screens) run(rep);
 	},
 	connect(url, command, receive) {
 		const ws = new WebSocket(new URL(url, location.href).href.replace(/^http/, 'ws'));

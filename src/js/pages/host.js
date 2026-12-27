@@ -1,8 +1,9 @@
-import { BitmapData, Lib, SharedObject, between, host, mouse, nextFrame, registerImage, track } from '../flash/index.js';
+import { BitmapData, Lib, SharedObject, between, host, mouse, nextFrame, registerImage, reset, track } from '../flash/index.js';
 import { samePixels } from '../flash/pixels.js';
 import { readPng } from '../common/png.js';
 import { Codec } from '../common/Codec.js';
 import { Screen } from '../pix/index.js';
+import { go } from './nav.js';
 import { createPhotos } from './photos.js';
 
 // Fait vivre un écran du jeu dans un canvas : 40 pas par seconde, images intermédiaires au rythme de l'écran, souris, clavier
@@ -12,18 +13,20 @@ const SHORTEST = 5.5;
 const GAME_KEYS = new Set([32, 37, 38, 39, 40]);
 const urls = import.meta.glob('../../gfx/*.png', { query: '?url', import: 'default', eager: true });
 
+const loaded = new Set();
 export async function loadImages(names) {
-	await Promise.all(names.map(async name => {
+	await Promise.all(names.filter(n => !loaded.has(n)).map(async name => {
 		const r = await fetch(urls[`../../gfx/${name}.png`]);
 		if (!r.ok) throw new Error('image absente : ' + name);
 		const im = readPng(new Uint8Array(await r.arrayBuffer()));
 		registerImage(name, im.width, im.height, im.data);
+		loaded.add(name);
 	}));
 }
 
 function bindHost(canvas) {
 	host.open = (url, target) => {
-		if (target === '_self') location.href = url;
+		if (target === '_self') go(url);
 		else window.open(url, target, 'noopener');
 	};
 	host.cursor = visible => canvas.style.cursor = visible ? '' : 'none';
@@ -54,7 +57,7 @@ function bindHost(canvas) {
 	host.readyImage = url => ready.get(url);
 }
 
-function bindInputs(canvas) {
+function bindInputs(canvas, signal) {
 	const scene = Lib.current.stage;
 	const send = (type, extra) => protect(() => scene.dispatchEvent({ type, ...extra }));
 	const pointer = type => protect(() => mouse(type));
@@ -66,7 +69,7 @@ function bindInputs(canvas) {
 	window.addEventListener('pointermove', e => {
 		place(e);
 		pointer('mouseMove');
-	});
+	}, { signal });
 	let press = false;
 	canvas.addEventListener('pointerdown', e => {
 		if (e.button) return;
@@ -84,11 +87,11 @@ function bindInputs(canvas) {
 		place(e);
 		pointer('mouseUp');
 		pointer('click');
-	});
+	}, { signal });
 	window.addEventListener('pointercancel', () => {
 		if (press) send('mouseUp');
 		press = false;
-	});
+	}, { signal });
 	canvas.addEventListener('pointerleave', () => send('mouseLeave'));
 	canvas.addEventListener('contextmenu', e => e.preventDefault());
 
@@ -97,11 +100,11 @@ function bindInputs(canvas) {
 		if (typing(e)) return;
 		if (GAME_KEYS.has(e.keyCode)) e.preventDefault();
 		if (!e.repeat) send('keyDown', { keyCode: e.keyCode });
-	});
-	window.addEventListener('keyup', e => send('keyUp', { keyCode: e.keyCode }));
-	window.addEventListener('blur', () => send('deactivate'));
-	window.addEventListener('pagehide', () => SharedObject.saveAll());
-	window.addEventListener('storage', e => e.key?.startsWith('so:') && SharedObject.reread(e.key.slice(3)));
+	}, { signal });
+	window.addEventListener('keyup', e => send('keyUp', { keyCode: e.keyCode }), { signal });
+	window.addEventListener('blur', () => send('deactivate'), { signal });
+	window.addEventListener('pagehide', () => SharedObject.saveAll(), { signal });
+	window.addEventListener('storage', e => e.key?.startsWith('so:') && SharedObject.reread(e.key.slice(3)), { signal });
 }
 
 // Comme le lecteur Flash : une erreur arrête l'action en cours, pas le jeu
@@ -119,7 +122,8 @@ function advance(n) {
 	for (let i = 0; i < n; i++) protect(nextFrame);
 }
 
-export async function start({ canvas, width, height, launch }) {
+// Rendu une fois l'écran affiché avec son contenu ; signal : la page est quittée, l'écran s'arrête
+export async function start({ signal, canvas, width, height, launch }) {
 	const w = width >> 1, h = height >> 1;
 	Lib.current.stage.stageWidth = width;
 	Lib.current.stage.stageHeight = height;
@@ -136,7 +140,7 @@ export async function start({ canvas, width, height, launch }) {
 	const half = { a: 0.5, b: 0, c: 0, d: 0.5, tx: 0, ty: 0 };
 
 	launch();
-	bindInputs(canvas);
+	bindInputs(canvas, signal);
 	const photos = createPhotos(canvas, screen);
 	// Toile vidée par le navigateur : tout redessiner
 	canvas.addEventListener('contextrestored', () => shown.fill(0));
@@ -144,7 +148,10 @@ export async function start({ canvas, width, height, launch }) {
 	// Ce que le jeu pose directement sur la scène, hors de son écran
 	let moving = [];
 	let before = performance.now(), rest = STEP;
+	let displayed;
+	const first = new Promise(ok => displayed = ok);
 	const loop = t => {
+		if (signal.aborted) return;
 		// Écran à 240 Hz : une image sur deux suffit
 		if (t - before < SHORTEST) return void requestAnimationFrame(loop);
 		rest += Math.min(t - before, 250);
@@ -164,6 +171,7 @@ export async function start({ canvas, width, height, launch }) {
 			if (!samePixels(pixels, shown)) {
 				shown.set(pixels);
 				drawing.putImageData(image, 0, 0);
+				displayed();
 				protect(photos);
 			}
 		}
@@ -174,11 +182,18 @@ export async function start({ canvas, width, height, launch }) {
 	};
 	requestAnimationFrame(loop);
 	// Onglet caché : le jeu est en pause, mais le tournoi continue
-	setInterval(() => {
+	const asleep = setInterval(() => {
 		if (!document.hidden) return;
 		host.hidden = true;
 		advance(40);
 		host.hidden = false;
 		before = performance.now();
 	}, 1000);
+	signal.addEventListener('abort', () => {
+		clearInterval(asleep);
+		SharedObject.saveAll();
+		reset();
+	});
+	const sleep = ms => new Promise(r => setTimeout(r, ms));
+	await Promise.race([first.then(() => Codec.waiting).then(() => sleep(2 * STEP)), sleep(500)]);
 }

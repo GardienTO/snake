@@ -1,4 +1,5 @@
 // Construction du site : src/*.html -> public/, avec src/public/ copié tel quel
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'vite';
@@ -45,7 +46,9 @@ const LAYOUT = {
 </div>
 </div>
 <main class="mxtopmaincontent"><div class="mxbottommaincontent"><div class="mxcontent">
+<div id="page">
 <!--announce-->${html.replace(/^<!--.*?-->\s*/, '')}
+</div>
 </div></div></main>
 <footer class="mxbottom">
 <a href="aide">Aide</a> · <a href="forum">Forum</a> · <a href="forum?t=-1">Règlement</a> · &copy; 2010 <a href="https://motion-twin.com/" target="_blank" rel="noopener"><img src="img/muxxu/logo_mt.gif" alt="Motion Twin" width="113" height="14"></a>
@@ -58,8 +61,15 @@ const LAYOUT = {
 	},
 };
 
+// Empreinte de la construction : une page restée ouverte pendant une mise à jour se recharge au lieu de mélanger deux versions (nav.js)
+const BUILD = {
+	name: 'empreinte',
+	transformIndexHtml: { order: 'post', handler: (html, { bundle }) => bundle && [{ tag: 'meta', injectTo: 'head', attrs: { name: 'build',
+		content: crypto.createHash('sha256').update(Object.keys(bundle).sort().join()).digest('hex').slice(0, 12) } }] },
+};
+
 export default defineConfig({
-	plugins: [LAYOUT],
+	plugins: [LAYOUT, BUILD],
 	root: src,
 	publicDir: path.join(src, 'public'),
 	base: './',

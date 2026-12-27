@@ -1,10 +1,10 @@
 // Le jeu s'est arrêté sur une erreur : un message sous l'écran, avec les détails à copier
 import { create } from './common.js';
 
-let shown = false;
+let shown = null;
 export function showCrash(game, e) {
-	if (shown) return;
-	shown = true;
+	if (shown === game) return;
+	shown = game;
 	const details = [`Snake, ${location.pathname}${location.search}, ${new Date().toISOString()}`, navigator.userAgent, e?.stack || String(e)].join('\n');
 	const text = create('textarea', { readOnly: true, value: details, rows: 6, hidden: true });
 	const button = (textContent, onclick) => create('button', { type: 'button', textContent, onclick });

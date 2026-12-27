@@ -244,6 +244,10 @@ table.list td { padding: 5px 8px; border-bottom: 1px solid #dff0c8; }
 .shops p { margin: 0 12px 6px 0; }
 .guide .question { clear: both; margin: 22px 0 6px; text-align: center; font-weight: bold; }
 
+/* Page suivante qui tarde */
+.loading::after { content: ""; position: fixed; z-index: 20; top: 45%; left: 50%; width: 34px; height: 34px; margin: -21px 0 0 -21px; border: 4px solid #52b31e44; border-top-color: #ffbf1f; border-radius: 50%; pointer-events: none; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
 @media (max-width: 900px) {
 	.mxtopmenucontent, .mxtopmenu ul { gap: 0; }
 	.mxminilogo, .mxtopmenu .logout { display: none; }

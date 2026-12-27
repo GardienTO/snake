@@ -2,39 +2,43 @@
 import { Texts } from '../common/texts.js';
 import { Unsent } from '../common/Unsent.js';
 import { showCrash } from './crash.js';
+import { forget, leaving, navStart, pageData, scoped } from './nav.js';
 import { readOptions } from './options.js';
 import { showRewards } from './toast.js';
 
-export const pageName = document.body.dataset.page;
 export const $ = s => document.querySelector(s);
 export function create(tag, props = {}, ...children) {
 	const e = Object.assign(document.createElement(tag), props);
 	e.append(...children.filter(x => x != null));
 	return e;
 }
-export async function post(action, body = {}) {
+async function send(action, body = {}) {
+	forget();
 	const r = await fetch(action, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Snake': '1' }, body: JSON.stringify(body) });
 	const j = await r.json().catch(() => null);
 	if (!r.ok) throw Object.assign(new Error(j?.error || 'Le serveur ne répond pas.'), { status: r.status });
 	if (j?._rewards) showRewards(j._rewards);
 	return j;
 }
-export async function load() {
-	const r = await fetch(`api/page/${pageName}${location.search}`);
+export const post = (action, body) => scoped(send(action, body));
+async function ask(name, search) {
+	const r = await fetch(`api/page/${name}${search}`);
 	const j = await r.json().catch(() => null);
 	if (!r.ok) throw new Error(j?.error || 'Le serveur ne répond pas.');
 	if (j.me) sendUnsent(j.me.id);
 	if (j.rewards) showRewards(j.rewards);
 	return j;
 }
+navStart(ask);
+export const load = () => scoped(pageData());
 
 const OUTCOMES = { [-1]: 'n\'est pas enregistrée : le tournoi était déjà fini.', [-2]: 'n\'est pas enregistrée : le serveur n\'a pas pu la vérifier.' };
 async function sendUnsent(player) {
 	for (const game of Unsent.list(player)) {
 		try {
-			const { _err } = await post('arene/end', game);
+			const { _err } = await send('arene/end', game);
 			const text = `Votre partie de ${Number(game._score).toLocaleString('fr-FR')} points, restée en attente d'envoi, ${OUTCOMES[_err] ?? 'est maintenant enregistrée.'}`;
-			$('.mxcontent').prepend(create('p', { className: 'announce', textContent: text }));
+			$('#page').prepend(create('p', { className: 'announce', textContent: text }));
 		} catch (e) {
 			// Partie inconnue ou illisible : la renvoyer n'y changerait rien. Sinon, à la prochaine page
 			if (![400, 404, 413].includes(e.status)) return;
@@ -55,9 +59,10 @@ addEventListener('snake:_ut', e => {
 	if (n) n.textContent = Number(n.textContent) + Number(e.detail[0]);
 });
 addEventListener('snake:_rewards', e => showRewards(e.detail));
-$('[data-logout]')?.addEventListener('click', async e => {
+addEventListener('click', async e => {
+	if (!e.target.closest?.('[data-logout]')) return;
 	e.preventDefault();
-	await post('api/logout').catch(() => { });
+	await send('api/logout').catch(() => { });
 	location.href = './/';
 });
 
@@ -77,12 +82,14 @@ export function card(type, { missing = false, n: num = 1 } = {}) {
 export const loginLink = () => create('a', { className: 'button', href: 'auth/etwin', textContent: 'Jouer avec Eternaltwin' });
 
 export function message(text, extra) {
-	($('#game') || $('.mxcontent')).replaceWith(create('div', { className: 'message' }, create('p', { textContent: text }), extra));
+	const m = create('div', { className: 'message' }, create('p', { textContent: text }), extra), page = $('#page'), game = page.querySelector('#game');
+	if (game) game.replaceWith(m);
+	else page.replaceChildren(m);
 }
 
 // Ouvre un écran du jeu dans #game ; prepare(page) renvoie les données pour Main.main
 export async function screen({ width, height, images, module, prepare, public: open = false }) {
-	const game = $('#game');
+	const game = $('#game'), signal = leaving();
 	game.style.width = `min(100%, ${width}px)`;
 	if (width === 800 && readOptions().large) game.className = 'big';
 	game.style.aspectRatio = `${width} / ${height}`;
@@ -96,14 +103,14 @@ export async function screen({ width, height, images, module, prepare, public: o
 	try {
 		const p = await load();
 		if (!open && !p.me) return message('Connectez-vous pour jouer.', loginLink()), p;
-		const [{ Main }, { start }] = await code;
-		await ready;
+		const [{ Main }, { start }] = await scoped(code);
+		await scoped(ready);
 		addEventListener('snake:error', e => {
 			overlay.textContent = e.detail.message;
 			setTimeout(() => overlay.textContent = '', 6000);
-		});
-		addEventListener('snake:crash', e => showCrash(game, e.detail));
-		await start({ canvas, width, height, launch: () => Main.main({ time: p.now, ...prepare(p) }) });
+		}, { signal });
+		addEventListener('snake:crash', e => showCrash(game, e.detail), { signal });
+		await start({ signal, canvas, width, height, launch: () => Main.main({ time: p.now, ...prepare(p) }) });
 		overlay.textContent = '';
 		return p;
 	} catch (e) {
