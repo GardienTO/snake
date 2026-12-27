@@ -43,7 +43,8 @@ export function checkVersion(v) {
 
 export const openGame = async (q, player, cards, tournament = null) => {
 	const seed = random(1e9);
-	const id = await q.val('INSERT INTO games (player, tournament, seed, hand, version) VALUES ($1, $2, $3, $4, $5) RETURNING id', player, tournament, seed, JSON.stringify(cards), Data.GAME_VERSION);
+	const id = await q.val('INSERT INTO games (player, tournament, seed, hand, version, started_at) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id',
+		player, tournament, seed, JSON.stringify(cards), Data.GAME_VERSION, new Date(clock.now()).toISOString());
 	if (!cards.includes(CardType.TRAINING)) follow(id, player);
 	return { _id: id, _cards: cards, _gid: seed, _v: Data.GAME_VERSION };
 };

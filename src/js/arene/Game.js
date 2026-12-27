@@ -700,7 +700,8 @@ export class Game extends Obj {
 
 		this.snake.fxBloodSpot(0);
 
-		if( Game.me.have(CardType.ANKH, true) ) new Ankh();
+		// Deux morts dans la même image (bombe) : un seul retour à la vie, sinon la partie ne finit jamais
+		if( Game.me.have(CardType.ANKH, true) && !this.effects.some(e => e instanceof Ankh) ) new Ankh();
 		if( Game.me.have(CardType.TRAINING) ) new TrainingDeath();
 	}
 	updateGameover() {

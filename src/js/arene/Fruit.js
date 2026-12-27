@@ -394,9 +394,9 @@ export class Fruit extends Part
 		return a[0];
 	}
 	static rankLimit = 0;
+	// 0 à égalité : sans quoi chaque navigateur choisit son ordre, et l'arbitre tire un autre fruit
 	static rankLimitSort(a,b) {
-		if( Math.abs(Fruit.rankLimit - a) < Math.abs(Fruit.rankLimit - b) ) return -1;
-		return 1;
+		return Math.abs(Fruit.rankLimit - a) - Math.abs(Fruit.rankLimit - b);
 	}
 
 	static getClassic(rank) {

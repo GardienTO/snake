@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { loadImages } from '../server/game/engine.mjs';
 import { judge } from '../server/game/referee.mjs';
+import { Fruit } from '../src/js/arene/Fruit.js';
 import { Main } from '../src/js/arene/Main.js';
 import { DEMO } from '../src/js/arene/demos.js';
 import { Recording } from '../src/js/common/recording.js';
@@ -28,6 +29,18 @@ test('l\'arbitre retrouve le score d\'une partie jouée', async () => {
 		const r = await bot(seed, hand, version);
 		assert.deepEqual(await judge({ seed, hand, version, rec: r.rec }), r.report);
 	}
+});
+
+test('une bombe qui touche deux fois n\'empêche pas la partie de finir', async () => {
+	// Tennis, bombe, Ankh, nuage, aimant
+	const seed = 345537782, hand = [58, 16, 11, 28, 82], r = await bot(seed, hand, 2);
+	assert.deepEqual(await judge({ seed, hand, version: 2, rec: r.rec }), r.report);
+});
+
+test('deux fruits à égalité gardent leur ordre dans tous les navigateurs', () => {
+	Fruit.rankLimit = 10;
+	assert.equal(Fruit.rankLimitSort(8, 12), 0);
+	assert.ok(Fruit.rankLimitSort(9, 12) < 0 && Fruit.rankLimitSort(7, 12) > 0);
 });
 
 test('un enregistrement coupé n\'a pas de score', async () => {

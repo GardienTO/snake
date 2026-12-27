@@ -57,12 +57,13 @@ test('les indices ne visent que les parties douteuses', () => {
 
 test('partie suivie en direct', async () => {
 	const a = await s.player('suivi'), b = await s.player('voisin'), hand = [CardType.WINDMILL_BIG, CARDS.findIndex(c => c.mojo === 2)];
-	const { now } = clock;
-	let late = 0;
+	// L'horloge de la base peut être en avance sur celle du serveur
+	const { now } = clock, START = -3600000;
+	let late = START;
 	clock.now = () => now() + late;
 	const play = async (change = c => c, wait = true) => {
 		for (const t of hand) await db.exec('INSERT INTO cards (player, type, n) VALUES ($1, $2, 1) ON CONFLICT (player, type) DO UPDATE SET n = cards.n + 1', a.id, t);
-		late = 0;
+		late = START;
 		const p = await a.post('arene/start', { _cards: hand, _v: Data.GAME_VERSION }), r = await bot(p._gid, hand), all = Recording.read(r.rec), half = all.length >> 1;
 		const live = (from, to, j = a) => j.post('arene/live', { _id: p._id, _from: from, _part: Recording.write(change(all.slice(from, to))) });
 		assert.deepEqual(await live(0, half, b), { _n: null }, 'la partie d\'un autre');
