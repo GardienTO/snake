@@ -4,6 +4,7 @@ import { db } from '../core/db.mjs';
 import { HttpError } from '../core/errors.mjs';
 import { day } from '../core/time.mjs';
 import { TIMEZONE } from '../config.mjs';
+import { etwinFriends } from './friends.mjs';
 import { avatarUrl } from './players.mjs';
 import { twinoidRanking } from './twinoid.mjs';
 
@@ -38,12 +39,15 @@ async function periods(where, ...params) {
 	return [...players.values()];
 }
 
-export async function ranking(player, section) {
+export async function ranking(me, section) {
+	const player = me.id;
 	let l;
 	switch (section?.i) {
 		case ScoreSection.SS_GROUP.i: l = await periods('TRUE'); break;
 		case ScoreSection.SS_TOP.i: l = (await best('TRUE')).map(line); break;
-		case ScoreSection.SS_FRIENDS.i: l = await periods('(p.player = $1 OR p.player IN (SELECT friend FROM friends WHERE player = $1))', player); break;
+		case ScoreSection.SS_FRIENDS.i: 
+			l = await periods('(p.player = $1 OR p.player IN (SELECT friend FROM friends WHERE player = $1 UNION SELECT id FROM players WHERE etwin_id = ANY($2::uuid[])))', player, await etwinFriends(me));
+			break;
 		case ScoreSection.SS_ARCHIVE.i:
 			l = (await db.all(`SELECT p.id, p.player, p.score, p.hand, j.pseudo, j.avatar FROM games p JOIN players j ON j.id = p.player
 				WHERE p.player = $1 AND p.state = 'done' ORDER BY p.id DESC LIMIT ${MAX}`, player)).map(line);

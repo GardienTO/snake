@@ -33,7 +33,7 @@ const ACTIONS = {
 	'arene/start': start, 'arene/live': receive, 'arene/end': finish, 'arene/favorites': saveFavorites,
 	'tournoi/start': startTournament, 'tournoi/live': receive, 'tournoi/end': finish,
 	buyCard: buy, sellCard: sell,
-	selScore: (j, d) => ranking(j, d?._s),
+	selScore: (j, d, me) => ranking(me, d._s),
 	'api/bonus': claimBonus, 'api/avatar': (j, d) => setAvatar(j, d ?? {}),
 	'api/twinoid': importTwinoid, 'api/twinoid/remove': removeTwinoid,
 };
@@ -126,7 +126,7 @@ export function apiRoutes() {
 		res.json({ ok: true });
 	});
 	for (const [name, f] of Object.entries(ACTIONS)) r.post('/' + name, async (req, res) => {
-		const id = needPlayer(req), out = await f(id, req.body ?? {});
+		const id = needPlayer(req), out = await f(id, req.body ?? {}, req.player);
 		const rewards = EARNING.includes(name) ? await newRewards(id) : [];
 		res.json(rewards.length ? { ...out, _rewards: rewards } : out);
 	});

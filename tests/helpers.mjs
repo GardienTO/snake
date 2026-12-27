@@ -14,7 +14,7 @@ const freePort = () => new Promise(ok => {
 const [port, etwinPort] = [await freePort(), await freePort()];
 export const serverEnv = {
 	PORT: String(port), WSS_PORT: '', HOST: '127.0.0.1', SELF_URL: `http://127.0.0.1:${port}`, DATABASE_URL: 'postgres://personne@127.0.0.1:1/rien',
-	ETERNALTWIN_URL: `http://127.0.0.1:${etwinPort}`, SNAKE_ETWIN_API: '', SNAKE_ETWIN_FORUM: process.env.SNAKE_ETWIN_FORUM ?? '', ETERNALTWIN_CLIENT_ID: 'snake@clients', ETERNALTWIN_CLIENT_SECRET: 'dev_secret', SNAKE_ADMINS: 'Patronne',
+	ETERNALTWIN_URL: `http://127.0.0.1:${etwinPort}`, SNAKE_ETWIN_API: '', SNAKE_ETWIN_FORUM: process.env.SNAKE_ETWIN_FORUM ?? '', SNAKE_ETWIN_FRIENDS: process.env.SNAKE_ETWIN_FRIENDS ?? '', ETERNALTWIN_CLIENT_ID: 'snake@clients', ETERNALTWIN_CLIENT_SECRET: 'dev_secret', SNAKE_ADMINS: 'Patronne',
 };
 Object.assign(process.env, serverEnv);
 const { db, closeDb, migrate, openDb } = await import('../server/core/db.mjs');
@@ -49,8 +49,8 @@ async function memoryDb() {
 	};
 }
 
-// Eternaltwin réduit à la connexion : le code est le nom du compte. Un test peut lui ajouter un forum, ou d'autres adresses : chemin -> [statut, réponse].
-export const fake = { forum: null, withoutForum: new Set(), others: new Map() };
+// Eternaltwin réduit à la connexion : le code est le nom du compte. Un test peut lui ajouter un forum, des amis (nom -> réponse), ou d'autres adresses : chemin -> [statut, réponse].
+export const fake = { forum: null, withoutForum: new Set(), friends: null, others: new Map() };
 export const uuid = name => createHash('md5').update(name).digest('hex').replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-');
 const eternaltwin = () => new Promise(ok => {
 	const s = http.createServer(async (req, res) => {
@@ -60,7 +60,7 @@ const eternaltwin = () => new Promise(ok => {
 		const basic = 'Basic ' + Buffer.from('snake@clients:dev_secret').toString('base64');
 		const name = token && decodeURIComponent(token);
 		const [status, response] = fake.others.get(req.url) ?? (fake.forum && req.url.startsWith('/api/v1/forum/') ? fake.forum(req.method, req.url.slice(14), name, body && JSON.parse(body)) : req.url === '/oauth/token' && token === basic && JSON.parse(body).code !== 'refuse' ? [200, { access_token: encodeURIComponent(JSON.parse(body).code) }]
-			: req.url === '/api/v1/auth/self' ? [200, { type: 'AccessToken', user: { id: uuid(name), display_name: { current: { value: name.split('#')[0] } } }, scopes: { forum_write: !fake.withoutForum.has(name) } }] : [401, {}]);
+			: fake.friends && req.url === '/api/v1/friends/in_app' ? fake.friends(name) : req.url === '/api/v1/auth/self' ? [200, { type: 'AccessToken', user: { id: uuid(name), display_name: { current: { value: name.split('#')[0] } } }, scopes: { forum_write: !fake.withoutForum.has(name), friends_read: !!fake.friends } }] : [401, {}]);
 		res.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(response));
 	});
 	s.listen(etwinPort, '127.0.0.1', () => ok(s));

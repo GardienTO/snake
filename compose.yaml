@@ -17,6 +17,7 @@ services:
       ETERNALTWIN_CLIENT_SECRET: dev_secret
       SNAKE_ETWIN_API: http://eternaltwin:50320
       SNAKE_ETWIN_FORUM: ${SNAKE_ETWIN_FORUM:-}
+      SNAKE_ETWIN_FRIENDS: ${SNAKE_ETWIN_FRIENDS:-}
       # Avec l'Eternaltwin de test, un nom suffit.
       SNAKE_ADMINS: ${SNAKE_ADMINS:-Alice}
     ports:

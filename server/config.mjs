@@ -34,7 +34,7 @@ const uri = envUrl('ETERNALTWIN_URL');
 export const ETERNALTWIN = {
 	uri, api: envUrl('SNAKE_ETWIN_API', uri), callback: SITE + 'auth/etwin',
 	client: env('ETERNALTWIN_CLIENT_ID'), secret: env('ETERNALTWIN_CLIENT_SECRET'),
-	forum: process.env.SNAKE_ETWIN_FORUM || null,
+	forum: process.env.SNAKE_ETWIN_FORUM || null, friends: process.env.SNAKE_ETWIN_FRIENDS === '1',
 };
 if (ETERNALTWIN.forum && !/^([a-z_][a-z0-9_]{0,31}|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})$/.test(ETERNALTWIN.forum)) die('SNAKE_ETWIN_FORUM : clé ou id d\'une section du forum d\'Eternaltwin attendu.');
 const test = ETERNALTWIN.secret === DEV_SECRET;

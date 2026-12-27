@@ -8,7 +8,8 @@ import { COOKIE, createSession, readSession } from '../core/session.mjs';
 import { createPlayer } from '../game/players.mjs';
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
-const { uri, client, secret, callback, forum } = ETERNALTWIN;
+const { uri, client, secret, callback, forum, friends } = ETERNALTWIN;
+const SCOPE = ['base', forum && 'forum:write', friends && 'friends:read'].filter(Boolean).join(' ');
 
 async function account(code) {
 	try {
@@ -18,7 +19,9 @@ async function account(code) {
 		});
 		const self = await request('api/v1/auth/self', { token: access_token });
 		if (self.type !== 'AccessToken' || !UUID.test(self.user?.id)) throw new Error('réponse inattendue');
-		return { id: self.user.id, name: self.user.display_name?.current?.value ?? '', access: forum && self.scopes?.forum_write ? access_token : undefined };
+		// Le jeton n'est gardé que pour ce que le joueur a accepté
+		const keep = (on, scope) => on && self.scopes?.[scope] ? access_token : undefined;
+		return { id: self.user.id, name: self.user.display_name?.current?.value ?? '', data: { access: keep(forum, 'forum_write'), friends: keep(friends, 'friends_read') } };
 	} catch (e) {
 		console.error('Snake : Eternaltwin :', e.message);
 		throw new HttpError('Eternaltwin a refusé la connexion ou ne répond pas : réessayez dans un moment.', 502);
@@ -41,7 +44,7 @@ async function login(req, res) {
 	const isId = v => /^[1-9]\d{0,8}$/.test(v), { forum: thread, replay } = req.query;
 	const to = isId(replay) ? 'replay?id=' + replay : thread === undefined ? 'arene' : isId(thread) ? 'forum?t=' + thread : 'forum';
 	await createSession(req, res, { data: { state, to } });
-	res.redirect(`${uri}oauth/authorize?` + new URLSearchParams({ response_type: 'code', client_id: client, redirect_uri: callback, scope: forum ? 'base forum:write' : 'base', state }));
+	res.redirect(`${uri}oauth/authorize?` + new URLSearchParams({ response_type: 'code', client_id: client, redirect_uri: callback, scope: SCOPE, state }));
 }
 
 async function comeBack(req, res) {
@@ -53,7 +56,7 @@ async function comeBack(req, res) {
 	const j = await accountPlayer(c);
 	if (j.banned) throw new HttpError('Ce compte a été banni.', 403);
 	if (!j.admin && adminFromEnv(c.id, c.name)) await db.exec('UPDATE players SET admin = TRUE WHERE id = $1', j.id);
-	await createSession(req, res, { player: j.id, data: { access: c.access } });
+	await createSession(req, res, { player: j.id, data: c.data });
 	res.redirect(BASE + to);
 }
 

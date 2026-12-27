@@ -31,7 +31,7 @@ export async function playerOf(req, res) {
 	const j = await db.one('SELECT * FROM players WHERE id = $1', s.player);
 	if (!j || j.banned) return null;
 	if (!j.seen_at || Date.now() - new Date(j.seen_at) > 60000) await db.exec('UPDATE players SET seen_at = now() WHERE id = $1', j.id);
-	return Object.assign(j, { access: s.data.access });
+	return Object.assign(j, { access: s.data.access, friendsAccess: s.data.friends });
 }
 
 export function createApp() {
