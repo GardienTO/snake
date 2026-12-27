@@ -40,7 +40,7 @@ export const Texts = [
 	{"name":"Eponge","desc":"Détruit tous les fruits présents à l'écran.","fruit":"petite disette"},
 	{"name":"Pipe","desc":"Inverse la direction du serpent.","fruit":"cissenerve"},
 	{"name":"Ruban","desc":"Vous pouvez ramasser les fruits et les bonus avec le bout de votre queue.","fruit":"maugruche"},
-	{"name":"Laine","desc":"Chaque fruit non-sucré réduit votre queue de 10cm.","fruit":"gland"},
+	{"name":"Laine","desc":"Chaque fruit non-sucré réduit votre queue de 8cm.","fruit":"gland"},
 	{"name":"Miel","desc":"Le score des fleurs est multiplié par 5.<br/>A l'utilisation : envoie 10 fruits sucrés","fruit":"bolange geruvienne"},
 	{"name":"Scanner","desc":"Vous donne des informations sur le fruit le plus proche.","fruit":"olive"},
 	{"name":"Feuille","desc":"Divise par deux le score des fruits feuillus.<br/>Leurs calories sont réduites a zéro.","fruit":"courgestine"},

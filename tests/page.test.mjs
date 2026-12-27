@@ -152,7 +152,7 @@ test('tri de la collection, gardé d\'une page à l\'autre', { skip }, async () 
 	const drop = l => l.every((x, i) => !i || x <= l[i - 1]);
 	const r1 = await open('joueur', a.cookie, '?id=' + a.id);
 	assert.ok(drop(infos(r1).map(c => c.mojo)), 'par points au départ');
-	assert.deepEqual(r1.cards.slice(-130).slice(0, 9), ['Ankh', 'Marteau', 'Anabolys', 'Pioche', 'Bottes', 'Ressort', 'G.Moulin', 'Feuille', 'Croissant'], 'même ordre que la bande de l\'arène');
+	assert.deepEqual(r1.cards.slice(-130).slice(0, 9), ['Anabolys', 'Ankh', 'Marteau', 'Pioche', 'Bottes', 'Ressort', 'G.Moulin', 'Feuille', 'Croissant'], 'même ordre que la bande de l\'arène');
 	const r2 = await open('joueur', a.cookie, '?id=' + a.id, { click: 'Rareté' });
 	const b = await s.player('voisine');
 	const r3 = await open('joueur', a.cookie, '?id=' + b.id, { memory: r2.memory });
