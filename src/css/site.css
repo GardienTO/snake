@@ -9,11 +9,6 @@ a { color: #2b8a00; }
 a img { border: 0; }
 [hidden] { display: none !important; }
 
-/* d'une page à l'autre : un court fondu */
-@view-transition { navigation: auto; }
-::view-transition-group(root) { animation-duration: .15s; }
-@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
-
 /* récompense débloquée */
 .toast { position: fixed; top: 14px; left: 50%; z-index: 1000; display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 10px; background: #349611; border: 2px solid #1f6b05; border-radius: 6px;
 	box-shadow: 0 4px 14px rgba(0, 0, 0, .45); color: #fff; text-decoration: none; transform: translateX(-50%); animation: toast 5.5s both; }
