@@ -68,17 +68,14 @@ export class Pause extends Panel {
 
 	toggleControls() {
 		const so = SharedObject.getLocal("snake");
-		const type = so.data.controlType;
-		const newType = (type + 1) % 3;
-		so.data.controlType = newType;
+		const newType = (Cs.control() + 1) % 3;
+		Cs.setControl(newType);
 		Game.me.setControl( Snk.getEnum(ControlType, newType) );
 		so.flush();
 		this.displayControlType();
 	}
 	displayControlType() {
-		const so = SharedObject.getLocal("snake");
-		const type = so.data.controlType;
-		this.butControl.setTitle(Lang.CONTROL_NAMES[type],null);
+		this.butControl.setTitle(Cs.controlNames()[Cs.control()],null);
 	}
 
 	toggleGore() {

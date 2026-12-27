@@ -5,6 +5,8 @@ import { Codec } from '../common/Codec.js';
 import { Screen } from '../pix/index.js';
 import { go } from './nav.js';
 import { createPhotos } from './photos.js';
+import { bindPad } from './pad.js';
+import { down, move, up } from './touch.js';
 
 // Fait vivre un écran du jeu dans un canvas : 40 pas par seconde, images intermédiaires au rythme de l'écran, souris, clavier
 
@@ -61,18 +63,19 @@ function bindInputs(canvas, signal) {
 	const scene = Lib.current.stage;
 	const send = (type, extra) => protect(() => scene.dispatchEvent({ type, ...extra }));
 	const pointer = type => protect(() => mouse(type));
-	const place = e => {
+	const position = e => {
 		const r = canvas.getBoundingClientRect();
-		scene.mouseX = (e.clientX - r.left) * scene.stageWidth / r.width;
-		scene.mouseY = (e.clientY - r.top) * scene.stageHeight / r.height;
+		return [(e.clientX - r.left) * scene.stageWidth / r.width, (e.clientY - r.top) * scene.stageHeight / r.height];
 	};
+	const place = e => [scene.mouseX, scene.mouseY] = position(e);
 	window.addEventListener('pointermove', e => {
+		if (!move(e)) return;
 		place(e);
 		pointer('mouseMove');
 	}, { signal });
 	let press = false;
 	canvas.addEventListener('pointerdown', e => {
-		if (e.button) return;
+		if (e.button || !down(e, ...position(e))) return;
 		place(e);
 		canvas.focus({ preventScroll: true });
 		press = true;
@@ -82,13 +85,14 @@ function bindInputs(canvas, signal) {
 		pointer('mouseDown');
 	});
 	window.addEventListener('pointerup', e => {
-		if (!press || e.button) return;
+		if (!up(e) || !press || e.button) return;
 		press = false;
 		place(e);
 		pointer('mouseUp');
 		pointer('click');
 	}, { signal });
-	window.addEventListener('pointercancel', () => {
+	window.addEventListener('pointercancel', e => {
+		if (!up(e)) return;
 		if (press) send('mouseUp');
 		press = false;
 	}, { signal });
@@ -103,6 +107,9 @@ function bindInputs(canvas, signal) {
 	}, { signal });
 	window.addEventListener('keyup', e => send('keyUp', { keyCode: e.keyCode }), { signal });
 	window.addEventListener('blur', () => send('deactivate'), { signal });
+	// Sur téléphone, changer d'application cache la page sans lui retirer le focus
+	window.addEventListener('visibilitychange', () => document.hidden && send('deactivate'), { signal });
+	bindPad(canvas, send, signal);
 	window.addEventListener('pagehide', () => SharedObject.saveAll(), { signal });
 	window.addEventListener('storage', e => e.key?.startsWith('so:') && SharedObject.reread(e.key.slice(3)), { signal });
 }

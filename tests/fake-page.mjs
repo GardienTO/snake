@@ -22,6 +22,7 @@ class FakeNode {
 	showModal() { this.open = true; }
 	close() { this.open = false; }
 	remove() { }
+	after() { }
 	scrollIntoView() { }
 	getBoundingClientRect() { return { left: 0, top: 0, width: 800, height: 420 }; }
 	getContext() {

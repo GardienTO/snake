@@ -19,6 +19,9 @@ export const host = {
 	loadImage: null,
 	readyImage: url => null,
 	photos: [],
+	// Jeu au doigt ; tap(x, y) : vrai si ce qui est touché ne doit pas guider le serpent
+	touch: { on: false, guide: false, floating: false, angle: null, turn: 0, thrust: false },
+	tap: () => false,
 	hidden: false,
 	smooth: false,
 	read: name => null,
@@ -53,7 +56,7 @@ export const listener = Base => class extends Base {
 };
 
 // Écran quitté : le suivant part d'une scène vide
-const RESETS = [() => PER_FRAME.clear(), () => host.photos = []];
+const RESETS = [() => PER_FRAME.clear(), () => host.photos = [], () => host.tap = () => false];
 export const onReset = f => RESETS.push(f);
 export const reset = () => RESETS.forEach(f => f());
 

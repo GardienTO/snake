@@ -58,7 +58,7 @@ export class Training extends Fx {
 		if( Panel.me != null ) return;
 		for (const but of this.buts)but.update();
 
-		this.fieldControl.htmlText = Lang.DESC_CONTROL[ Game.me.controlType];
+		this.fieldControl.htmlText = Cs.controlDescs()[ Game.me.controlType];
 		this.fieldControl.y = Math.max( this.fieldControl.y - 1, Cs.mch - 2 - this.fieldControl.textHeight );
 		this.fieldControl.width = this.fieldControl.textWidth + 3;
 		this.fieldControl.x = int((Cs.mcw-this.fieldControl.width)*0.5);

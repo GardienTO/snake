@@ -1,5 +1,5 @@
 import { CardType } from '../common/CardType.js';
-import { Lib, SharedObject, TextField, TextFormatAlign } from '../flash/index.js';
+import { Lib, SharedObject, host, TextField, TextFormatAlign } from '../flash/index.js';
 import { Obj, int } from '../common/compat.js';
 import { PixSprite } from '../pix/index.js';
 import { Gfx } from './Gfx.js';
@@ -12,6 +12,19 @@ export class Cs extends Obj
 
 	static option(name, fallback) {
 		return SharedObject.getLocal("snake").data[name] ?? fallback;
+	}
+	// Souris et clavier d'un côté, doigt de l'autre : chacun garde son mode
+	static control() {
+		return host.touch.on ? Cs.option("touchType", 1) : SharedObject.getLocal("snake").data.controlType;
+	}
+	static setControl(id) {
+		SharedObject.getLocal("snake").data[host.touch.on ? "touchType" : "controlType"] = id;
+	}
+	static controlNames() {
+		return host.touch.on ? Lang.TOUCH_NAMES : Lang.CONTROL_NAMES;
+	}
+	static controlDescs() {
+		return host.touch.on ? Lang.DESC_TOUCH : Lang.DESC_CONTROL;
 	}
 	static blood() {
 		return Cs.option("stains", true) ? (Cs.option("gore", true) ? 0 : 1) : 2;

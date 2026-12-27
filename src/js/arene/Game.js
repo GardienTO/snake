@@ -1,6 +1,6 @@
 import { Maths } from '../common/maths.js';
 import { CardType } from '../common/CardType.js';
-import { BlendMode, Event, GlowFilter, Lib, Mouse, MouseEvent, SharedObject, Sprite } from '../flash/index.js';
+import { BlendMode, Event, GlowFilter, Lib, Mouse, MouseEvent, SharedObject, Sprite, host } from '../flash/index.js';
 import { DepthManager } from '../mt/DepthManager.js';
 import { Manager } from '../mt/fx/Manager.js';
 import { MtFx } from '../mt/fx/Fx.js';
@@ -224,6 +224,7 @@ export class Game extends Obj {
 		this.screen = new Screen(this.root, Cs.mcw*sc, Cs.mch*sc, sc);
 		Main.dm.add(this.screen, 1);
 		this.screen.update();
+		this.showPad(true, Cs.control());
 	}
 
 	initReplay(rec) {
@@ -257,8 +258,7 @@ export class Game extends Obj {
 	}
 
 	initParams() {
-		const so = SharedObject.getLocal("snake");
-		this.setControl( Snk.getEnum( ControlType, so.data.controlType) );
+		this.setControl( Snk.getEnum( ControlType, Cs.control()) );
 		this.setBlood(Cs.blood());
 	}
 	setControl(ct) {
@@ -282,7 +282,15 @@ export class Game extends Obj {
 			default: break;
 		}
 
+		this.showPad(true, this.controlType);
 		if( Training.me != null ) Training.me.update();
+	}
+	showPad(shown, control) {
+		if( this.demo || this.mode != GameMode.GM_CONTROL ) return;
+		// La marge de droite sert à la 4e carte et aux suivantes, aux fruits à trouver, ou à une arène qui s'élargit
+		const has = t => this.cards.some( c => c.type == t );
+		const free = this.cards.length <= 3 && !this.training && !has(CardType.TRAINING) && !has(CardType.BOUNTY) && !has(CardType.PICK_AXE) && !(has(CardType.SAW) && has(CardType.BRAKE));
+		host.call('_play', [{ shown, control, free, canPause: Main.bdata?._draft == null }]);
 	}
 	// 0 : rouge, 1 : taches claires, 2 : aucun (les éclats prennent le vert du serpent)
 	setBlood(n) {
@@ -582,12 +590,12 @@ export class Game extends Obj {
 
 		switch(this.controlType) {
 			case ControlType.CT_STANDARD:
-				left = Keyb.isLeft();
-				right = Keyb.isRight();
-				thrust = Keyb.isUp();
+				left = Keyb.isLeft() || host.touch.turn == -1;
+				right = Keyb.isRight() || host.touch.turn == 1;
+				thrust = Keyb.isUp() || host.touch.thrust;
 				break;
 			case ControlType.CT_ORTHO: {
-				let ta = null;
+				let ta = host.touch.angle;
 				if( Keyb.isLeft() ) ta = -3.14;
 				if( Keyb.isRight() ) ta = 0;
 				if( Keyb.isUp() ) ta = -1.57;
@@ -598,15 +606,17 @@ export class Game extends Obj {
 					if( da < -lim ) left = true;
 					if( da > lim ) right = true;
 				}
-				if( Keyb.isAction() ) thrust = true;
+				if( Keyb.isAction() || host.touch.thrust ) thrust = true;
 				break;
 			}
 
 			case ControlType.CT_MOUSE: {
-				const turn = this.getMouseTurn(this.snake.x,this.snake.y,this.snake.angle);
+				// Doigt levé : tout droit
+				const { on, guide } = host.touch;
+				const turn = on && !guide ? 0 : this.getMouseTurn(this.snake.x,this.snake.y,this.snake.angle);
 				left = turn == -1;
 				right = turn == 1;
-				if( this.click ) thrust = true;
+				if( on ? host.touch.thrust : this.click ) thrust = true;
 				break;
 				}
 
@@ -680,6 +690,13 @@ export class Game extends Obj {
 			}
 		}
 	}
+	// Un doigt posé sur une carte à touche la joue
+	tap(x, y) {
+		if( this.action != bind(this, this.updatePlay) || this.pause != null ) return false;
+		const card = this.cards.find( ({ mcKey, active, sprite }) => mcKey != null && active && Math.abs(sprite.x - x * 0.5) < Card.WIDTH * 0.5 && Math.abs(sprite.y - y * 0.5) < Card.HEIGHT * 0.5 );
+		card?.registerAction();
+		return card != null;
+	}
 	onMouseDown(e) {
 		this.click = true;
 	}
@@ -747,6 +764,7 @@ export class Game extends Obj {
 		}
 	}
 	endGame() {
+		this.showPad(false);
 		while( this.effects.length > 0 ) this.effects.pop().kill();
 		this.cleanStage();
 

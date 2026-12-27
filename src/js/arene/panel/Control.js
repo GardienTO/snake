@@ -1,6 +1,6 @@
 import { Game } from '../Game.js';
 import { bind, fields, int } from '../../common/compat.js';
-import { BlendMode, DropShadowFilter, GlowFilter, Lib, MouseEvent, SharedObject, Sprite } from '../../flash/index.js';
+import { BlendMode, DropShadowFilter, GlowFilter, Lib, MouseEvent, SharedObject, Sprite, host } from '../../flash/index.js';
 import { Lang } from '../../common/Lang.js';
 import { Element } from '../../pix/index.js';
 import { Cs } from '../Cs.js';
@@ -23,7 +23,8 @@ export class Control extends Panel {
 	construct(f) {
 		this.next = f;
 		this.pww = 200;
-		this.phh = 150;
+		// Au doigt, pas de dessin des touches
+		this.phh = host.touch.on ? 94 : 150;
 		Control.me = this;
 		super.construct();
 		Game.me.dm.add(this, 10);
@@ -44,7 +45,7 @@ export class Control extends Panel {
 
 		this.illus = new Element();
 		this.illus.x = Cs.mcw * 0.5;
-		this.illus.y = 80;
+		this.illus.y = host.touch.on ? 44 : 80;
 		this.box.addChild(this.illus);
 		this.illus.filters = [new DropShadowFilter(3, 45,Gfx.col("green_1"), 1, 0, 0, 10)];
 
@@ -67,10 +68,7 @@ export class Control extends Panel {
 		this.fieldDesc.filters = [new GlowFilter(Gfx.col("green_1"),1,2,2,100)];
 		this.box.addChild(this.fieldDesc);
 
-		const so = SharedObject.getLocal("snake");
-		let auto = so.data.controlType;
-		if( auto == null ) auto = 0;
-		this.buts[auto].select();
+		this.buts[Cs.control() ?? 0].select();
 	}
 	showDesc(id) {
 		this.descId = id;
@@ -84,20 +82,20 @@ export class Control extends Panel {
 	}
 	displayDesc(id) {
 		let str = "";
-		if( id!=null ) str = Lang.DESC_CONTROL[this.descId];
+		if( id!=null ) str = Cs.controlDescs()[this.descId];
 		this.fieldDesc.htmlText = str;
 		this.centerField(this.fieldDesc,this.win.width);
 		this.illus.visible = true;
 		this.illus.drawFrame(Gfx.main.get([2, 3, 0][id], "art_control"));
-		if( id == 3 ) this.illus.visible = false;
+		if( id == 3 || host.touch.on ) this.illus.visible = false;
 	}
 
 	validate(e) {
 		if( this.descId == null ) return;
 		const so = SharedObject.getLocal("snake");
-		if(so.data.controlType == this.descId ) so.data.controlRepeat++;
+		if( Cs.control() == this.descId ) so.data.controlRepeat++;
 		else so.data.controlRepeat = 0;
-		so.data.controlType = this.descId;
+		Cs.setControl(this.descId);
 		so.flush();
 
 		this.leave();
@@ -137,7 +135,7 @@ class ControlBut extends Sprite {
 		gfx.drawRect(ma,ma,ControlBut.WIDTH-2*ma,ControlBut.HEIGHT-2*ma);
 
 		const f = Snk.getField(0xFFFFFF, 8, -1, "nokia");
-		f.text = Lang.CONTROL_NAMES[id];
+		f.text = Cs.controlNames()[id];
 		f.y = -1;
 		f.width = f.textWidth + 3;
 		f.x = int((ControlBut.WIDTH - f.width) * 0.5);

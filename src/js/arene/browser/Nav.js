@@ -1,4 +1,4 @@
-import { Sprite } from '../../flash/index.js';
+import { Sprite, host } from '../../flash/index.js';
 import { Browser } from '../Browser.js';
 import { Cs } from '../Cs.js';
 import { DateTools, Obj, bind, fields, int, remove } from '../../common/compat.js';
@@ -18,6 +18,7 @@ export class Nav extends Obj {
 			root: null,
 			active: false,
 			selection: null,
+			dragged: null,
 		});
 	}
 
@@ -138,6 +139,7 @@ export class Nav extends Obj {
 	}
 
 	click() {
+		if( this.dragged?.far ) return;
 		if( !this.active || this.selection==null || !this.selection.available || !Browser.me.mojoBox.visible ) return;
 		this.selectSlot(this.selection);
 	}
@@ -204,7 +206,21 @@ export class Nav extends Obj {
 			this.select(sel);
 		}
 	}
-	updateScroll() {
+	// Au doigt, la liste suit le doigt et glisse encore un peu une fois lâchée
+	drag() {
+		const x = this.root.mouseX * 0.5;
+		if( !host.touch.guide ) {
+			if( this.dragged != null ) this.dragged.held = false;
+			this.vx *= 0.9;
+			return;
+		}
+		if( !this.dragged?.held ) this.dragged = { held:true, start:x, last:x, far:false };
+		const d = this.dragged;
+		this.vx = this.active ? x - d.last : 0;
+		d.last = x;
+		if( Math.abs(x - d.start) > 6 ) d.far = true;
+	}
+	aim() {
 		const xm = this.root.mouseX * 0.5;
 
 		let dx = xm - Cs.mcw * 0.5;
@@ -218,6 +234,10 @@ export class Nav extends Obj {
 		let tvx = 0.0;
 		if( this.active ) tvx = -dx * 0.3;
 		this.vx = tvx;
+	}
+	updateScroll() {
+		if( host.touch.on ) this.drag();
+		else this.aim();
 
 		// Mesurer les 131 cartes coûte cher : seulement quand elles ont bougé
 		this.width ??= this.scroll.width;

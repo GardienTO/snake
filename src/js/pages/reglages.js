@@ -9,7 +9,12 @@ const CONTROLS = [
 	['Clavier A', 'les flèches choisissent la direction, espace pour accélérer'],
 	['Clavier B', 'gauche et droite font pivoter le serpent, haut pour accélérer'],
 ];
-const DEFAULTS = { controlType: 0, controlRepeat: 0, keys: undefined, gore: true, stains: undefined, shakes: undefined, flashes: undefined, large: undefined, smooth: undefined, replaySpeed: undefined };
+const TOUCHES = [
+	['Joystick', 'posez le pouce et poussez, le serpent prend cette direction', 1],
+	['Doigt', 'le serpent va vers votre doigt', 0],
+	['Flèches', 'deux boutons font pivoter le serpent', 2],
+];
+const DEFAULTS = { controlType: 0, touchType: undefined, controlRepeat: 0, keys: undefined, gore: true, stains: undefined, shakes: undefined, flashes: undefined, large: undefined, smooth: undefined, replaySpeed: undefined };
 
 const state = create('b', { className: 'saved' });
 state.setAttribute('role', 'status');
@@ -60,6 +65,12 @@ function keys() {
 	return create('li', {}, create('div', {}, 'Touches des cartes', note('de la 1re à la 6e carte à déclencher'), zone, help));
 }
 
+const radio = (group, [name, help], checked, change) => {
+	const r = create('input', { type: 'radio', name: group, checked });
+	r.onchange = change;
+	return line(r, create('span', {}, name, note(help)));
+};
+
 const page = create('div');
 function draw() {
 	const o = readOptions();
@@ -70,13 +81,10 @@ function draw() {
 	page.replaceChildren(
 		create('h2', { textContent: 'Contrôles' }),
 		create('ul', {},
-			...CONTROLS.map(([name, help], i) => {
-				const r = create('input', { type: 'radio', name: 'control', checked: (o.controlType ?? 0) === i });
-				r.onchange = () => keep({ controlType: i, gore: readOptions().gore ?? true });
-				return line(r, create('span', {}, name, note(help)));
-			}),
+			...CONTROLS.map((c, i) => radio('control', c, (o.controlType ?? 0) === i, () => keep({ controlType: i, gore: readOptions().gore ?? true }))),
 			checkbox('Demander le mode avant chaque partie', 'la question s\'arrête toute seule après 8 fois le même choix', (o.controlRepeat ?? 0) < 8, v => keep({ controlRepeat: v ? 0 : 8 })),
 			keys()),
+		...navigator.maxTouchPoints > 0 ? [create('h2', { textContent: 'Au doigt' }), create('ul', {}, ...TOUCHES.map(t => radio('touch', t, (o.touchType ?? 1) === t[2], () => keep({ touchType: t[2] }))))] : [],
 		create('h2', { textContent: 'Affichage' }),
 		create('ul', {},
 			checkbox('Grand écran de jeu', 'jusqu\'à 1,5 fois plus grand, selon la place : arène, tournoi et replays', !!o.large, v => keep({ large: v })),

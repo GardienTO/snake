@@ -83,9 +83,12 @@ export const loginLink = () => create('a', { className: 'button', href: 'auth/et
 
 export function message(text, extra) {
 	const m = create('div', { className: 'message' }, create('p', { textContent: text }), extra), page = $('#page'), game = page.querySelector('#game');
+	page.querySelector('.turn')?.remove();
 	if (game) game.replaceWith(m);
 	else page.replaceChildren(m);
 }
+
+export const turnHint = () => create('p', { className: 'turn', textContent: 'Tournez votre téléphone : le jeu sera plus grand.' });
 
 // Ouvre un écran du jeu dans #game ; prepare(page) renvoie les données pour Main.main
 export async function screen({ width, height, images, module, prepare, public: open = false }) {
@@ -96,6 +99,7 @@ export async function screen({ width, height, images, module, prepare, public: o
 	const overlay = create('div', { className: 'veil', textContent: 'Chargement…' });
 	const canvas = create('canvas');
 	game.append(canvas, overlay);
+	game.after(turnHint());
 	// Code et images arrivent pendant que le serveur prépare la page
 	const code = Promise.all([module(), import('./host.js')]);
 	const ready = code.then(([, h]) => h.loadImages(images));

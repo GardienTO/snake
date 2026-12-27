@@ -46,6 +46,12 @@ export class Lang extends Obj
 			"Flèches "+Lang.white("gauche")+" et "+Lang.white("droite")+" de votre clavier pour faire pivoter le serpent.\nFlèche "+Lang.white("haut")+" pour accélérer.",
 			Lang.white("Concentrez vous")+" sur un point de l'arène pour que le serpent s'y dirige.\nPour accélérer, concentrez-vous "+Lang.white("plus fort")+".",
 	];
+	static TOUCH_NAMES = ["doigt","joystick","flèches"];
+	static DESC_TOUCH = [
+			"Le serpent va vers votre "+Lang.white("doigt")+".\nUn "+Lang.white("deuxième doigt")+" ou le bouton pour accélérer.",
+			"Posez le pouce et poussez le "+Lang.white("joystick")+" : le serpent prend sa direction.\nBouton "+Lang.white("Accélérer")+" à droite.",
+			"Boutons "+Lang.white("gauche")+" et "+Lang.white("droite")+" pour faire pivoter le serpent.\nBouton "+Lang.white("Accélérer")+" à droite.",
+	];
 	static PAUSE_TITLE = "jeu en pause";
 	static PAUSE_OFF = "reprendre";
 	static GORE = "sang";

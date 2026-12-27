@@ -1,4 +1,4 @@
-import { Event, Lib, URLRequest } from '../flash/index.js';
+import { Event, Lib, URLRequest, host } from '../flash/index.js';
 import { bind, random } from '../common/compat.js';
 import { Codec } from '../common/Codec.js';
 import { Lang } from '../common/Lang.js';
@@ -56,6 +56,7 @@ export class Main {
 		Main.domain = p.dom ?? '';
 		Main.subscribe = p.sub ?? '';
 		Main.slogan = p.slogan ?? null;
+		host.tap = (x, y) => Main.game?.tap(x, y) ?? false;
 		Main.dt = p.time ? p.time - Date.now() : 0;
 		Main.init();
 		if (p.mode === 'demo') Main.launchDemo();

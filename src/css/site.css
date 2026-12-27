@@ -61,7 +61,7 @@ a img { border: 0; }
 #game { position: relative; margin: 0 auto; background: #52b31e; }
 #game.big { left: 50%; transform: translateX(-50%); width: max(min(100%, 800px), min(96vw, 1200px, calc((100vh - 20px) * 1.9))) !important; }
 #game canvas.photos { position: absolute; inset: 0; image-rendering: auto; pointer-events: none; }
-#game canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; touch-action: none; outline: none; }
+#game canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; touch-action: pan-y; outline: none; }
 .veil { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; color: #fff; font-weight: bold; pointer-events: none; }
 
 /* éléments communs */
@@ -247,6 +247,44 @@ table.list td { padding: 5px 8px; border-bottom: 1px solid #dff0c8; }
 /* Page suivante qui tarde */
 .loading::after { content: ""; position: fixed; z-index: 20; top: 45%; left: 50%; width: 34px; height: 34px; margin: -21px 0 0 -21px; border: 4px solid #52b31e44; border-top-color: #ffbf1f; border-radius: 50%; pointer-events: none; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* partie au doigt : tout l'écran, les boutons à côté */
+.turn { display: none; margin: 8px 0; text-align: center; font-weight: bold; }
+#game.play { --pad: 84px; --steer: 0px; --game: min(100vw - var(--pad) - var(--steer), 100dvh * 40 / 21); position: fixed; inset: 0; z-index: 30; left: 0; transform: none; width: auto !important; max-width: none; aspect-ratio: auto !important; display: grid; grid-template: "game pad" / var(--game) var(--pad); place-content: center; touch-action: none; user-select: none; -webkit-user-select: none; }
+#game.free { --pad: 0px; }
+#game.stuck { grid-template: "steer game pad" / 1fr var(--game) var(--pad); place-content: center stretch; }
+#game.pointed { --steer: 140px; grid-template: "steer game pad" / var(--steer) var(--game) var(--pad); }
+#game.play canvas, #game.play canvas.photos { position: static; grid-area: game; align-self: center; width: var(--game); height: auto; aspect-ratio: 40 / 21; touch-action: none; }
+#game.play .turn { grid-area: turn; }
+.pad, .steer { box-sizing: border-box; height: 100dvh; padding: 10px; touch-action: none; }
+.pad { grid-area: pad; position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; }
+.free .pad { grid-area: game; justify-self: end; width: 13.5%; padding: 10px 6px; }
+.pad button, .arrows b { padding: 12px 0; font-size: 9pt; background: #349611; border-color: #1f6b05; }
+.pad .thrust { flex: 1; }
+.pad [hidden] { display: none; }
+.steer { grid-area: steer; position: relative; }
+.stuck .steer { padding: 0; }
+.stick { position: absolute; z-index: 1; left: max(50%, 60px); top: 72%; width: 96px; height: 96px; margin: -48px 0 0 -48px; background: #174c0a55; border: 2px solid #ffffff88; border-radius: 50%; box-sizing: border-box; pointer-events: none; }
+.stick.used { visibility: hidden; }
+.stick.held { position: fixed; visibility: visible; }
+.stick i { position: absolute; inset: 24px; background: #ffbf1f; border: 2px solid #c98f00; border-radius: 50%; }
+.arrows { display: flex; align-items: flex-end; gap: 8px; }
+.arrows b { flex: 1; display: grid; place-items: center; height: 65%; padding: 0; font-size: 18pt; color: #fff; border-radius: 5px; border-bottom: 3px solid #1f6b05; pointer-events: none; }
+@media (pointer: coarse) {
+	#game { max-width: calc(100dvh * 40 / 21); }
+}
+@media (orientation: portrait) and (max-width: 700px) {
+	#game.play { --game: 100vw; grid-template: "game" "turn" "pad" / 100%; align-content: start; }
+	#game.stuck, #game.pointed { grid-template: "game game" "turn turn" "steer pad" / 1fr 1fr; }
+	.free .pad { grid-area: pad; justify-self: stretch; width: auto; padding: 10px; }
+	.pad, .steer { height: 45dvh; }
+	.stick { left: 50%; top: 50%; }
+	.stick.used { visibility: visible; }
+	.arrows b { height: 100%; }
+}
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 700px) {
+	.turn { display: block; }
+}
 
 @media (max-width: 900px) {
 	.mxtopmenucontent, .mxtopmenu ul { gap: 0; }
