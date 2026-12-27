@@ -17,7 +17,7 @@ export const Cards = [
 	{"id":"PIRATE","mojo":2,"freq":"C","multi":"x","time":700},
 	{"id":"POISON","mojo":2,"freq":"U","multi":null,"time":-1},
 	{"id":"BOMB","mojo":3,"freq":"U","multi":"x","time":-1},
-	{"id":"BELT","mojo":2,"freq":"R","multi":"x","time":50},
+	{"id":"BELT","mojo":3,"freq":"R","multi":"x","time":50},
 	{"id":"SQUIRREL","mojo":2,"freq":"C","multi":null,"time":-1},
 	{"id":"SMILEY","mojo":-1,"freq":"U","multi":"x","time":null},
 	{"id":"PIN","mojo":-1,"freq":"C","multi":null,"time":null},
